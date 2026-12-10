@@ -1,0 +1,68 @@
+---
+- name: Configure NetBird APT repository
+  ansible.builtin.deb822_repository:
+    name: netbird
+    types:
+      - deb
+    uris:
+      - https://pkgs.netbird.io/debian
+    suites:
+      - stable
+    components:
+      - main
+    signed_by: https://pkgs.netbird.io/debian/public.key
+    state: present
+
+- name: Install NetBird
+  ansible.builtin.apt:
+    name: "netbird"
+    state: present
+    update_cache: true
+
+- name: Check NetBird status
+  ansible.builtin.command:
+    cmd: netbird status --json
+  register: connect_netbird_status
+  changed_when: false
+  failed_when: false
+
+- name: Parse NetBird status
+  ansible.builtin.set_fact:
+    connect_netbird_status_json: >-
+      {{
+        (
+          connect_netbird_status.stdout
+          | from_json
+        )
+        if connect_netbird_status.rc == 0
+        else {}
+      }}
+
+- name: Determine whether NetBird login is required
+  ansible.builtin.set_fact:
+    connect_netbird_needs_login: >-
+      {{
+        connect_netbird_status.rc != 0
+        or
+        connect_netbird_status_json.daemonStatus | default('') != 'Connected'
+      }}
+
+- name: Connect node to NetBird
+  ansible.builtin.command:
+    cmd: >-
+      netbird up
+      --management-url {{ connect_netbird_api_url }}
+      --setup-key {{ connect_netbird_setup_key }}
+      {% if connect_netbird_enable_ssh %}
+      --allow-server-ssh --enable-ssh-sftp
+      {% endif %}
+  changed_when: true
+  when:
+    - connect_netbird_setup_key | length > 0
+    - connect_netbird_needs_login
+
+- name: Ensure NetBird service is enabled
+  ansible.builtin.systemd:
+    name: netbird
+    enabled: true
+    state: started

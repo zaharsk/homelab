@@ -1,0 +1,10 @@
+---
+- name: Test roles
+  hosts: all
+  become: true
+
+  vars_files:
+    - ../../keys/netbird.yml
+
+  roles:
+    - setup_netbird

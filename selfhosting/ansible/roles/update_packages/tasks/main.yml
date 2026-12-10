@@ -1,0 +1,33 @@
+---
+- name: Update APT package cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: "{{ update_packages_lock_timeout }}"
+
+- name: Upgrade installed packages
+  ansible.builtin.apt:
+    upgrade: dist
+    lock_timeout: "{{ update_packages_lock_timeout }}"
+
+- name: Check if reboot is required
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: update_packages_reboot_required
+
+- name: Reboot after package upgrade
+  ansible.builtin.reboot:
+    reboot_timeout: 1800
+    connect_timeout: 10
+    post_reboot_delay: 30
+  when: update_packages_reboot_required.stat.exists
+
+- name: Clean obsolete package archives
+  ansible.builtin.apt:
+    autoclean: true
+    lock_timeout: "{{ update_packages_lock_timeout }}"
+
+- name: Remove unused packages
+  ansible.builtin.apt:
+    autoremove: true
+    lock_timeout: "{{ update_packages_lock_timeout }}"

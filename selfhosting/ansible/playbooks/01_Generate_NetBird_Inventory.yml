@@ -1,0 +1,41 @@
+---
+- name: Collect NetBird addresses
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Get NetBird IPv4 address
+      ansible.builtin.command:
+        cmd: netbird status --ipv4
+      register: netbird_status
+      changed_when: false
+      when: "'netbird' in group_names"
+
+    - name: Verify NetBird address
+      ansible.builtin.assert:
+        that:
+          - netbird_status.stdout | trim | length > 0
+        fail_msg: "NetBird IP was not found on {{ inventory_hostname }}."
+      when: "'netbird' in group_names"
+
+    - name: Save NetBird address
+      ansible.builtin.set_fact:
+        netbird_ip: "{{ netbird_status.stdout | trim }}"
+      when: "'netbird' in group_names"
+
+- name: Save NetBird address mapping
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Write NetBird IP mapping
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../inventory/netbird-ips.json"
+        mode: "0644"
+        content: |
+          {
+          {% for host in groups['netbird'] | default([]) %}
+            {{ host | to_json }}: {{ hostvars[host].netbird_ip | to_json }}{% if not loop.last %},{% endif %}
+          {% endfor %}
+          }

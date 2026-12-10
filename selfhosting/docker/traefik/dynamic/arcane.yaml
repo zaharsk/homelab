@@ -1,0 +1,16 @@
+http:
+  services:
+    arcane:
+      loadBalancer:
+        servers:
+          - url: http://arcane:3552
+
+  routers:
+    arcane-private:
+      entryPoints:
+        - https-ep
+      rule: Host(`arcane.unco.games`)
+      service: arcane
+      middlewares:
+        - securityHeaders
+        - privateAccess

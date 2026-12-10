@@ -1,0 +1,89 @@
+---
+- name: Validate SSH configuration variables
+  ansible.builtin.assert:
+    that:
+      - sshd_port_initial is integer
+      - sshd_port is integer
+      - 1 <= sshd_port_initial <= 65535
+      - 1 <= sshd_port <= 65535
+      - sshd_port_initial != sshd_port
+    fail_msg: Invalid SSH configuration variables
+
+- name: Configure SSH on initial and target ports
+  ansible.builtin.set_fact:
+    configure_sshd_ports:
+      - "{{ sshd_port_initial }}"
+      - "{{ sshd_port }}"
+  when: first_run | default(false) | bool
+
+- name: Configure initial SSH hardening
+  ansible.builtin.template:
+    src: sshd-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-ansible-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: first_run | default(false) | bool
+
+- name: Validate initial SSH configuration
+  ansible.builtin.command:
+    cmd: /usr/sbin/sshd -t
+  changed_when: false
+  when: first_run | default(false) | bool
+
+- name: Apply initial SSH configuration
+  ansible.builtin.systemd_service:
+    name: ssh.socket
+    state: restarted
+    daemon_reload: true
+    no_block: true
+  when: first_run | default(false) | bool
+
+- name: Wait for target SSH port
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host | default(inventory_hostname) }}"
+    port: "{{ sshd_port }}"
+    state: started
+    timeout: 60
+  delegate_to: localhost
+  when: first_run | default(false) | bool
+
+- name: Switch Ansible connection to target SSH port
+  ansible.builtin.set_fact:
+    ansible_port: "{{ sshd_port }}"
+  when: first_run | default(false) | bool
+
+- name: Verify initial connection on target port
+  ansible.builtin.include_tasks: verify_initial_connection.yml
+  when: first_run | default(false) | bool
+
+- name: Configure SSH on target port
+  ansible.builtin.set_fact:
+    configure_sshd_ports:
+      - "{{ sshd_port }}"
+
+- name: Apply final SSH configuration
+  ansible.builtin.template:
+    src: sshd-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-ansible-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart SSH socket
+
+- name: Validate final SSH configuration
+  ansible.builtin.command:
+    cmd: /usr/sbin/sshd -t
+  changed_when: false
+
+- name: Apply pending SSH handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Reset SSH connection
+  ansible.builtin.meta: reset_connection
+
+- name: Verify final SSH connection
+  ansible.builtin.wait_for_connection:
+    delay: 2
+    sleep: 3
+    timeout: 60

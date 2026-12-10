@@ -1,0 +1,46 @@
+name: vault
+
+services:
+  vault:
+    image: hashicorp/vault:latest
+
+    volumes:
+      - ./config:/vault/config
+      - logs:/vault/logs
+      - file:/vault/file
+
+    environment:
+      VAULT_API_ADDR: "https://vault.unco.games"
+      VAULT_ADDR: "http://127.0.0.1:8200"
+      VAULT_CLUSTER_ADDR: "http://100.76.122.97:8201"
+
+    ports:
+      - '0.0.0.0:8200:8200'
+      - '0.0.0.0:8201:8201'
+
+    command:
+      - vault
+      - server
+      - -config=/vault/config/vault.hcl
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8200/v1/sys/health || exit 1" ]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    cap_add:
+      - IPC_LOCK
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  logs:
+  file:

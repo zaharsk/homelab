@@ -1,0 +1,15 @@
+---
+k3s_version: v1.37.3+k3s1
+server_group: k3s_server
+agent_group: k3s_agent
+token: "hOFSA1ThryWAblGU88A8NFKqy6r/4VPhofI3R+adRHHBRYJDRiaPrx97J1HMO4dh00Alk/6IneOvnD8arTfG8g=="
+api_endpoint: "{{ hostvars[groups[server_group][0]]['ansible_host'] | default(groups[server_group][0]) }}"
+
+server_config_yaml: |
+  node-ip: "{{ ansible_host }}"
+  advertise-address: "{{ ansible_host }}"
+  flannel-iface: wt0
+
+agent_config_yaml: |
+  node-ip: "{{ ansible_host }}"
+  flannel-iface: wt0

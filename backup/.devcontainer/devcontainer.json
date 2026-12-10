@@ -1,0 +1,111 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/ubuntu
+{
+  "name": "Homelab",
+  // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  // Features to add to the dev container. More info: https://containers.dev/features.
+  "features": {
+    "ghcr.io/zaharsk/devcontainers/omz:1": {},
+    "ghcr.io/zaharsk/devcontainers/just:1": {},
+    "ghcr.io/devcontainers-extra/features/age:1": {},
+    "ghcr.io/devcontainers-extra/features/age-keygen:1": {},
+    "ghcr.io/devcontainers-extra/features/sops:1": {},
+    "ghcr.io/devcontainers/features/terraform:1.4.3": {},
+    "ghcr.io/sliekens/devcontainer-features/ansible-core:1": {
+      "collections": "community.general,ansible.posix,grafana.grafana,community.beszel",
+      "roles": ""
+    },
+    "ghcr.io/sliekens/devcontainer-features/ansible-lint:1": {}
+  },
+  // Use 'forwardPorts' to make a list of ports inside the container available locally.
+  // "forwardPorts": [],
+  "containerEnv": {
+    "GIT_USER_NAME": "${localEnv:GITHUB_NAME}",
+    "GIT_USER_EMAIL": "${localEnv:GITHUB_EMAIL}",
+    "WORKSPACE_PATH": "${containerWorkspaceFolder}",
+    "SECRETS_PATH": "${containerWorkspaceFolder}/secrets",
+    "SOPS_AGE_KEY_FILE": "/dev/shm/age.key",
+    "ANSIBLE_CONFIG": "${containerWorkspaceFolder}/ansible.cfg"
+  },
+  // Use 'postCreateCommand' to run commands after the container is created.
+  "postCreateCommand": "./.devcontainer/post-create-command.sh",
+  // Configure tool-specific properties.
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "esbenp.prettier-vscode",
+        "irongeek.vscode-env",
+        "barnim.markdown-code-copy-button",
+        "hashicorp.hcl",
+        "hashicorp.terraform",
+        "redhat.ansible",
+        "signageos.signageos-vscode-sops"
+      ],
+      "settings": {
+        "chat.disableAIFeatures": true,
+        "editor.formatOnPaste": false,
+        "editor.formatOnSave": true,
+        "files.associations": {
+          ".decrypted~.env": "env"
+        },
+        // ----------------------------------------------------------------- //
+
+        "ansible.lightspeed.enabled": false,
+        "ansible.lightspeed.suggestions.enabled": false,
+
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": true
+          }
+        },
+        "[terraform-vars]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": true
+          }
+        },
+        "[terraform-stack]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": true
+          }
+        },
+        "[terraform-deploy]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": true
+          }
+        },
+        "[terraform-test]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": true
+          }
+        },
+        "[terraform-mock]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": true
+          }
+        },
+        "[terraform-search]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": true
+          }
+        }
+      }
+    }
+  }
+  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+  // "remoteUser": "root"
+}

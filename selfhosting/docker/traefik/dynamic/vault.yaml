@@ -1,0 +1,15 @@
+http:
+  services:
+    vault:
+      loadBalancer:
+        servers:
+          - url: http://vault:8200
+
+  routers:
+    vault:
+      entryPoints:
+        - https-ep
+      rule: Host(`vault.unco.games`)
+      service: vault
+      middlewares:
+        - securityHeaders

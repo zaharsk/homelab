@@ -1,0 +1,14 @@
+---
+- name: Set INPUT chain policy
+  ansible.builtin.iptables:
+    chain: INPUT
+    policy: "{{ configure_oci_firewall_input_policy }}"
+  notify: Save firewall rules
+
+- name: Remove OCI default INPUT reject rule
+  ansible.builtin.iptables:
+    chain: INPUT
+    jump: REJECT
+    reject_with: icmp-host-prohibited
+    state: absent
+  notify: Save firewall rules

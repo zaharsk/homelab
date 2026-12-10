@@ -1,0 +1,24 @@
+http:
+  services:
+    dockhand:
+      loadBalancer:
+        servers:
+          - url: http://100.76.122.97:3000
+  
+  routers:
+    dockhand-webhook:
+      entryPoints:
+        - https-ep
+      rule: Host(`dockhand.{{ env "DOMAIN_0" }}`) && PathPrefix(`/api/git/stacks`)
+      service: dockhand
+      middlewares:
+        - securityHeaders
+
+    dockhand-private:
+      entryPoints:
+        - https-ep
+      rule: Host(`dockhand.{{ env "DOMAIN_0" }}`)
+      service: dockhand
+      middlewares:
+        - securityHeaders
+        - privateAccess

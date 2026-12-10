@@ -1,0 +1,84 @@
+---
+- name: Install Argo CD
+  hosts: k3s_server
+  become: true
+  gather_facts: false
+  run_once: true
+
+  environment:
+    KUBECONFIG: "{{ argocd_kubeconfig }}"
+
+  tasks:
+    - name: Install Helm
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+        dest: /tmp/get-helm-3
+        mode: "0755"
+
+    - name: Execute Helm installer
+      ansible.builtin.command:
+        argv:
+          - /tmp/get-helm-3
+      args:
+        creates: /usr/local/bin/helm
+
+    - name: Remove Helm installer
+      ansible.builtin.file:
+        path: /tmp/get-helm-3
+        state: absent
+
+    - name: Wait for Kubernetes API
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/kubectl
+          - get
+          - nodes
+          - --output=name
+
+      register: k3s_nodes
+      changed_when: false
+      retries: 30
+      delay: 10
+      until: k3s_nodes.rc == 0 and k3s_nodes.stdout | length > 0
+
+    - name: Add Argo Helm repository
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/helm
+          - repo
+          - add
+          - argo
+          - https://argoproj.github.io/argo-helm
+      register: argocd_repo
+      changed_when: argocd_repo.rc == 0
+      failed_when:
+        - argocd_repo.rc != 0
+        - "'already exists' not in argocd_repo.stderr"
+
+    - name: Update Helm repositories
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/helm
+          - repo
+          - update
+      changed_when: false
+
+    - name: Install Argo CD
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/helm
+          - upgrade
+          - --install
+          - "{{ argocd_release_name }}"
+          - argo/argo-cd
+          - --namespace
+          - "{{ argocd_namespace }}"
+          - --create-namespace
+          - --wait
+          - --timeout
+          - 600s
+          - --values
+          - /dev/stdin
+        stdin: "{{ argocd_helm_values | to_nice_yaml }}"
+
+      changed_when: true

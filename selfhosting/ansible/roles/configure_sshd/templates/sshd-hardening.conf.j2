@@ -1,0 +1,11 @@
+{% for port in configure_sshd_ports %}
+Port {{ port }}
+{% endfor %}
+
+PermitRootLogin {{ configure_sshd_permit_root_login }}
+PasswordAuthentication {{ configure_sshd_password_authentication }}
+PubkeyAuthentication {{ configure_sshd_pubkey_authentication }}
+KbdInteractiveAuthentication {{ configure_sshd_kbd_interactive_authentication }}
+PermitEmptyPasswords {{ configure_sshd_permit_empty_passwords }}
+X11Forwarding {{ configure_sshd_x11_forwarding }}
+UsePAM {{ configure_sshd_use_pam }}

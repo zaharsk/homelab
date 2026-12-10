@@ -1,0 +1,19 @@
+sshd_port_initial: 22
+sshd_port: 2528
+
+ansible_port: >-
+  {{
+    sshd_port_initial
+    if (first_run | default(false) | bool)
+    else sshd_port
+  }}
+
+admin_users:
+  - username: zakhar
+    groups:
+      - sudo
+    shell: /bin/bash
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFrI1bsCqb42p7wsr5TA9i+lD03nG1XaOQQpZ0DPtfU zaharsk@gmail.com"
+    sudo:
+      nopassword: true

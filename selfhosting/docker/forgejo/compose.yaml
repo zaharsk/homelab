@@ -1,0 +1,62 @@
+name: git
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17
+
+    volumes:
+      - data:/data
+      - /etc/localtime:/etc/localtime:ro
+
+    networks:
+      - proxy
+
+    environment:
+      FORGEJO____APP_NAME: "Unco Games"
+
+      FORGEJO__server__ROOT_URL: https://forgejo.unco.games/
+      FORGEJO__server__START_SSH_SERVER: true
+      FORGEJO__server__SSH_DOMAIN: "forgejo.unco.games"
+      FORGEJO__server__SSH_PORT: 22
+      FORGEJO__server__SSH_LISTEN_PORT: 2222
+
+      FORGEJO__oauth2_client__ACCOUNT_LINKING: "auto"
+      FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION: true
+      FORGEJO__oauth2_client__OPENID_CONNECT_SCOPES: "email profile groups"
+      FORGEJO__oauth2_client__REGISTER_EMAIL_CONFIRM: false
+      FORGEJO__oauth2_client__USERNAME: "nickname"
+
+      FORGEJO__openid__ENABLE_OPENID_SIGNIN: false
+      FORGEJO__openid__ENABLE_OPENID_SIGNUP: false
+
+      FORGEJO__service__ALLOW_ONLY_EXTERNAL_REGISTRATION: true
+      FORGEJO__service__DISABLE_REGISTRATION: true
+      FORGEJO__service__ENABLE_INTERNAL_SIGNIN: false
+      FORGEJO__service__SHOW_REGISTRATION_BUTTON: false
+
+      FORGEJO__log__LEVEL: "debug"
+
+    ports:
+      - "0.0.0.0:22:2222"
+      - "0.0.0.0:3000:3000"
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/healthz"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    # cap_drop:
+    #   - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data: {}
+
+networks:
+  proxy:
+    external: true

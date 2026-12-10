@@ -1,0 +1,41 @@
+---
+- name: Initial setup
+  hosts: all
+  become: true
+
+  vars_files:
+    - ../../keys/netbird.yml
+
+  tasks:
+    - name: Configure OCI firewall
+      ansible.builtin.include_role:
+        name: configure_oci_firewall
+      when: "'oci' in group_names"
+
+    - name: Save firewall changes
+      ansible.builtin.meta: flush_handlers
+      when: "'oci' in group_names"
+
+    - name: Configure users
+      ansible.builtin.include_role:
+        name: configure_users
+
+    - name: Update packages
+      ansible.builtin.include_role:
+        name: update_packages
+
+    - name: Install packages
+      ansible.builtin.include_role:
+        name: install_packages
+
+    - name: Configure SSH
+      ansible.builtin.include_role:
+        name: configure_sshd
+
+    - name: Connect netbird
+      ansible.builtin.include_role:
+        name: connect_netbird
+
+    - name: Configure xterm for Ghostty
+      ansible.builtin.include_role:
+        name: configure_xterm
