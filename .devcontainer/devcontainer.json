@@ -1,0 +1,132 @@
+{
+  "name": "Homelab",
+
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.7.2": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "upgradePackages": true
+    },
+    "ghcr.io/devcontainers/features/terraform:1.5.1": {},
+    "ghcr.io/sliekens/devcontainer-features/ansible-core:1": {
+      "collections": "community.general,ansible.posix,ansible.utils,kubernetes.core,git+https://github.com/k3s-io/k3s-ansible.git",
+      "roles": ""
+    },
+    "ghcr.io/sliekens/devcontainer-features/ansible-lint:1": {}
+  },
+
+  "initializeCommand": ".devcontainer/initialize-command.sh",
+  "postCreateCommand": ".devcontainer/post-create-command.sh",
+
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "chat.disableAIFeatures": true,
+        "telemetry.telemetryLevel": "off",
+        "workbench.startupEditor": "none",
+
+        "git.alwaysSignOff": true,
+        "git.autofetch": true,
+        "git.confirmSync": false,
+
+        "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono",
+        "terminal.integrated.initialHint": false,
+
+        "editor.fontFamily": "JetBrainsMono Nerd Font Propo",
+        "editor.fontSize": 12,
+        "editor.fontLigatures": true,
+
+        "editor.formatOnSave": true,
+        "editor.formatOnPaste": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+        "shellformat.path": "${containerWorkspaceFolder}/.devcontainer/bin/shfmt",
+        "[shellscript]": {
+          "editor.defaultFormatter": "lumirelle.shell-format-rev"
+        },
+        "[ignore]": {
+          "editor.defaultFormatter": "lumirelle.shell-format-rev"
+        },
+        "[toml]": {
+          "editor.defaultFormatter": "tamasfe.even-better-toml"
+        },
+        "[yaml]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        // --- --- --- //
+        // ----------------------------------------------------------------- //
+
+        "ansible.lightspeed.enabled": false,
+        "ansible.lightspeed.suggestions.enabled": false,
+
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "[terraform-vars]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "[terraform-stack]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "[terraform-deploy]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "[terraform-test]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "[terraform-mock]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "[terraform-search]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": false,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        }
+      },
+
+      "extensions": [
+        "barnim.markdown-code-copy-button",
+        "esbenp.prettier-vscode",
+        "lumirelle.shell-format-rev",
+        "irongeek.vscode-env",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml",
+        "DevGlobe.devglobe",
+        // --- --- --- //
+        "redhat.ansible"
+      ]
+    }
+  },
+
+  "runArgs": ["--env-file", ".devcontainer/.env"]
+}
