@@ -121,3 +121,62 @@ module "zulu_internet_gateway" {
     local.account_tags.zulu
   )
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Route Table
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+
+module "delta_route_table" {
+  source = "./modules/oci_networking/route-table"
+
+  providers = {
+    oci = oci.delta
+  }
+
+  compartment_id = module.delta_compartment.id
+  vcn_id         = module.delta_vcn.id
+
+  name = "homelab-public-rt"
+
+  route_rules = [
+    {
+      destination       = "0.0.0.0/0"
+      destination_type  = "CIDR_BLOCK"
+      network_entity_id = module.delta_internet_gateway.id
+      description       = "Default route to Internet Gateway"
+    }
+  ]
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.delta
+  )
+}
+
+module "zulu_route_table" {
+  source = "./modules/oci_networking/route-table"
+
+  providers = {
+    oci = oci.zulu
+  }
+
+  compartment_id = module.zulu_compartment.id
+  vcn_id         = module.zulu_vcn.id
+
+  name = "homelab-public-rt"
+
+  route_rules = [
+    {
+      destination       = "0.0.0.0/0"
+      destination_type  = "CIDR_BLOCK"
+      network_entity_id = module.zulu_internet_gateway.id
+      description       = "Default route to Internet Gateway"
+    }
+  ]
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.zulu
+  )
+}

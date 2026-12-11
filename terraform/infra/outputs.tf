@@ -39,3 +39,17 @@ output "zulu_internet_gateway_id" {
   description = "Internet Gateway OCID in ZULU account"
   value       = module.zulu_internet_gateway.id
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Route Table
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+output "delta_route_table_id" {
+  description = "Public route table OCID in DELTA"
+  value       = module.delta_route_table.id
+}
+
+output "zulu_route_table_id" {
+  description = "Public route table OCID in ZULU"
+  value       = module.zulu_route_table.id
+}
