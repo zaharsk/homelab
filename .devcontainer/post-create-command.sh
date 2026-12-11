@@ -19,5 +19,46 @@ git config --global init.defaultBranch main
 git config core.hooksPath .githooks
 
 ### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### OCI
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+bash -c "$(curl -L https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh)" -- --accept-all-defaults
+
+OCI_DIR="${HOME}/.oci"
+OCI_CONFIG="${OCI_DIR}/config"
+
+mkdir -p "$OCI_DIR"
+chmod 700 "$OCI_DIR"
+
+# Create private key placeholders if they don't exist.
+for account in delta zulu; do
+    key="${OCI_DIR}/${account}_api_key.pem"
+
+    if [[ ! -f "$key" ]]; then
+        echo "OCI API key missing: $key"
+    fi
+done
+
+# Create configuration only once.
+if [[ ! -f "$OCI_CONFIG" ]]; then
+    cat >"$OCI_CONFIG" <<EOF
+[DELTA]
+region=eu-frankfurt-1
+key_file=${OCI_DIR}/delta_api_key.pem
+
+[ZULU]
+region=eu-amsterdam-1
+key_file=${OCI_DIR}/zulu_api_key.pem
+EOF
+
+    chmod 600 "$OCI_CONFIG"
+    echo "Created OCI CLI configuration."
+else
+    echo "OCI CLI configuration already exists."
+fi
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Ansible
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
 
 /usr/local/py-utils/venvs/ansible-core/bin/python -m pip install netaddr kubernetes

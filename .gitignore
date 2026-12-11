@@ -51,3 +51,5 @@ Icon
 .devcontainer/bin
 
 terraform/infra/.terraform
+
+secrets
