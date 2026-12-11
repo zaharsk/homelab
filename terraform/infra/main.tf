@@ -137,6 +137,7 @@ module "delta_route_table" {
   compartment_id = module.delta_compartment.id
   vcn_id         = module.delta_vcn.id
 
+
   name = "homelab-public-rt"
 
   route_rules = [
@@ -174,6 +175,57 @@ module "zulu_route_table" {
       description       = "Default route to Internet Gateway"
     }
   ]
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.zulu
+  )
+}
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Subnet
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+module "delta_subnet" {
+  source = "./modules/oci_networking/subnet"
+
+  providers = {
+    oci = oci.delta
+  }
+
+  compartment_id = module.delta_compartment.id
+  vcn_id         = module.delta_vcn.id
+
+
+  route_table_id = module.delta_route_table.id
+  vcn_cidr_block = module.delta_vcn.cidr_block
+  name           = "homelab-public-subnet"
+  dns_label      = "deltapub"
+
+  prohibit_public_ip_on_vnic = false
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.delta
+  )
+}
+
+module "zulu_subnet" {
+  source = "./modules/oci_networking/subnet"
+
+  providers = {
+    oci = oci.zulu
+  }
+
+  compartment_id = module.zulu_compartment.id
+  vcn_id         = module.zulu_vcn.id
+
+  route_table_id = module.zulu_route_table.id
+  vcn_cidr_block = module.zulu_vcn.cidr_block
+  name           = "homelab-public-subnet"
+  dns_label      = "zulupub"
+
+  prohibit_public_ip_on_vnic = false
 
   freeform_tags = merge(
     local.common_tags,

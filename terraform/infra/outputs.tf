@@ -53,3 +53,17 @@ output "zulu_route_table_id" {
   description = "Public route table OCID in ZULU"
   value       = module.zulu_route_table.id
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Subnet
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+output "delta_subnet_id" {
+  description = "Public subnet OCID in DELTA"
+  value       = module.delta_subnet.id
+}
+
+output "zulu_subnet_id" {
+  description = "Public subnet OCID in ZULU"
+  value       = module.zulu_subnet.id
+}
