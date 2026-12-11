@@ -67,3 +67,25 @@ output "zulu_subnet_id" {
   description = "Public subnet OCID in ZULU"
   value       = module.zulu_subnet.id
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Network Security Groups (NSG)
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+output "delta_nsg_ids" {
+  description = "Map of NSG names to OCIDs in DELTA"
+
+  value = {
+    for name, nsg in module.delta_nsg :
+    name => nsg.id
+  }
+}
+
+output "zulu_nsg_ids" {
+  description = "Map of NSG names to OCIDs in ZULU"
+
+  value = {
+    for name, nsg in module.zulu_nsg :
+    name => nsg.id
+  }
+}

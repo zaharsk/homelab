@@ -232,3 +232,49 @@ module "zulu_subnet" {
     local.account_tags.zulu
   )
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Network Security Groups (NSG)
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+module "delta_nsg" {
+  source   = "./modules/oci_networking/nsg"
+  for_each = local.delta_nsgs
+
+  providers = {
+    oci = oci.delta
+  }
+
+  compartment_id = module.delta_compartment.id
+  vcn_id         = module.delta_vcn.id
+
+  name          = each.value.name
+  ingress_rules = each.value.ingress_rules
+  egress_rules  = each.value.egress_rules
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.delta
+  )
+}
+
+module "zulu_nsg" {
+  source   = "./modules/oci_networking/nsg"
+  for_each = local.zulu_nsgs
+
+  providers = {
+    oci = oci.zulu
+  }
+
+  compartment_id = module.zulu_compartment.id
+  vcn_id         = module.zulu_vcn.id
+
+  name          = each.value.name
+  ingress_rules = each.value.ingress_rules
+  egress_rules  = each.value.egress_rules
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.zulu
+  )
+}
