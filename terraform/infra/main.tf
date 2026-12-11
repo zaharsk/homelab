@@ -1,5 +1,9 @@
+### === ### === ###
+### Compartment
+### === ### === ###
+
 module "delta_compartment" {
-  source = "./modules/compartment"
+  source = "./modules/oci_compartment"
 
   providers = {
     oci = oci.delta
@@ -17,7 +21,7 @@ module "delta_compartment" {
 }
 
 module "zulu_compartment" {
-  source = "./modules/compartment"
+  source = "./modules/oci_compartment"
 
   providers = {
     oci = oci.zulu
