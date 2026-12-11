@@ -53,7 +53,7 @@ module "delta_vcn" {
   compartment_id = module.delta_compartment.id
 
   name       = "homelab-vcn"
-  cidr_block = "10.10.0.0/16"
+  cidr_block = "10.4.0.0/16" # Second octet is a number of letter in account name: Delta -> D -> 4
   dns_label  = "deltahomelab"
 
   freeform_tags = merge(
@@ -72,7 +72,7 @@ module "zulu_vcn" {
   compartment_id = module.zulu_compartment.id
 
   name       = "homelab-vcn"
-  cidr_block = "10.20.0.0/16"
+  cidr_block = "10.26.0.0/16" # Second octet is a number of letter in account name: Zulu -> Z -> 26
   dns_label  = "zuluhomelab"
 
   freeform_tags = merge(
