@@ -1,4 +1,4 @@
-[Back](../README.md)
+[Main](../README.md)
 
 ## 02 Hashicorp Terraform
 
@@ -22,4 +22,6 @@ terraform {
 }
 ```
 
-[Back](../README.md)
+See [01 OCI](./oci.md) documentation
+
+[Main](../README.md)

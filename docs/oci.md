@@ -1,4 +1,4 @@
-[Back](../README.md)
+[Main](../README.md)
 
 ## 01 Oracle Cloud Infrasructure
 
@@ -40,4 +40,4 @@ oci os object list \
     | jq
 ```
 
-[Back](../README.md)
+[Main](../README.md)
