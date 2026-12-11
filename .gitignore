@@ -49,10 +49,10 @@ Icon
 
 .env
 .devcontainer/bin
+secrets
 
+# Terraform
 terraform/infra/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
-
-secrets
