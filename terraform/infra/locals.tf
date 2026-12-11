@@ -115,7 +115,21 @@ locals {
         ]
       }
 
-      # bravo = {
+      bravo = {
+        type                    = "A1"
+        ocpus                   = 1
+        memory_in_gbs           = 4
+        boot_volume_size_in_gbs = 50
+
+        nsgs = [
+          "ssh"
+        ]
+        groups = [
+          "netbird"
+        ]
+      }
+
+      # zulu = {
       #   type                    = "E2"
       #   boot_volume_size_in_gbs = 50
 
@@ -130,6 +144,20 @@ locals {
 
     zulu = {
       alpha = {
+        type                    = "A1"
+        ocpus                   = 1
+        memory_in_gbs           = 4
+        boot_volume_size_in_gbs = 50
+
+        nsgs = [
+          "ssh"
+        ]
+        groups = [
+          "netbird"
+        ]
+      }
+
+      bravo = {
         type                    = "A1"
         ocpus                   = 1
         memory_in_gbs           = 4
