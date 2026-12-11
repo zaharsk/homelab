@@ -50,6 +50,9 @@ Icon
 .env
 .devcontainer/bin
 
-terraform/infra/.terraform
+terraform/infra/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
 
 secrets
