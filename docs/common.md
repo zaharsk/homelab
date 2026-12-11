@@ -1,4 +1,4 @@
-[Back](../README.md)
+[Main](../README.md)
 
 ## Common
 
@@ -8,4 +8,4 @@
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519
 ```
 
-[Back](../README.md)
+[Main](../README.md)
