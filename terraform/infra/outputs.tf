@@ -25,3 +25,17 @@ output "zulu_vcn_id" {
   description = "VCN OCID in ZULU account"
   value       = module.zulu_vcn.id
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Internet Gateway (IGW)
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+output "delta_internet_gateway_id" {
+  description = "Internet Gateway OCID in DELTA account"
+  value       = module.delta_internet_gateway.id
+}
+
+output "zulu_internet_gateway_id" {
+  description = "Internet Gateway OCID in ZULU account"
+  value       = module.zulu_internet_gateway.id
+}

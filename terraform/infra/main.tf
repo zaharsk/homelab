@@ -42,7 +42,6 @@ module "zulu_compartment" {
 ### VCN
 ### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
 
-
 module "delta_vcn" {
   source = "./modules/oci_networking/vcn"
 
@@ -74,6 +73,48 @@ module "zulu_vcn" {
   name       = "homelab-vcn"
   cidr_block = "10.26.0.0/16" # Second octet is a number of letter in account name: Zulu -> Z -> 26
   dns_label  = "zuluhomelab"
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.zulu
+  )
+}
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Internet Gateway (IGW)
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+module "delta_internet_gateway" {
+  source = "./modules/oci_networking/internet-gateway"
+
+  providers = {
+    oci = oci.delta
+  }
+
+  compartment_id = module.delta_compartment.id
+  vcn_id         = module.delta_vcn.id
+
+  name    = "homelab-igw"
+  enabled = true
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.delta
+  )
+}
+
+module "zulu_internet_gateway" {
+  source = "./modules/oci_networking/internet-gateway"
+
+  providers = {
+    oci = oci.zulu
+  }
+
+  compartment_id = module.zulu_compartment.id
+  vcn_id         = module.zulu_vcn.id
+
+  name    = "homelab-igw"
+  enabled = true
 
   freeform_tags = merge(
     local.common_tags,
