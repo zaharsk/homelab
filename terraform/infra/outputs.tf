@@ -89,3 +89,39 @@ output "zulu_nsg_ids" {
     name => nsg.id
   }
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### OCI Compute
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+output "delta_compute_instances" {
+  description = "Compute instances in the DELTA account"
+
+  value = {
+    for name, instance in module.delta_compute : name => {
+      id           = instance.id
+      display_name = instance.display_name
+      shape        = instance.shape
+      state        = instance.state
+      public_ip    = instance.public_ip
+      private_ip   = instance.private_ip
+      groups       = instance.groups
+    }
+  }
+}
+
+output "zulu_compute_instances" {
+  description = "Compute instances in the ZULU account"
+
+  value = {
+    for name, instance in module.zulu_compute : name => {
+      id           = instance.id
+      display_name = instance.display_name
+      shape        = instance.shape
+      state        = instance.state
+      public_ip    = instance.public_ip
+      private_ip   = instance.private_ip
+      groups       = instance.groups
+    }
+  }
+}

@@ -278,3 +278,119 @@ module "zulu_nsg" {
     local.account_tags.zulu
   )
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### OCI Compute
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+data "oci_identity_availability_domains" "delta" {
+  provider       = oci.delta
+  compartment_id = local.delta_tenancy_ocid
+}
+
+data "oci_identity_availability_domains" "zulu" {
+  provider       = oci.zulu
+  compartment_id = local.zulu_tenancy_ocid
+}
+
+locals {
+  delta_availability_domain = element(
+    sort(data.oci_identity_availability_domains.delta.availability_domains[*].name),
+    length(data.oci_identity_availability_domains.delta.availability_domains) - 1
+  )
+
+  zulu_availability_domain = element(
+    sort(data.oci_identity_availability_domains.zulu.availability_domains[*].name),
+    length(data.oci_identity_availability_domains.zulu.availability_domains) - 1
+  )
+}
+
+module "delta_compute" {
+  source   = "./modules/oci_compute"
+  for_each = local.oci_instances.delta
+
+  providers = {
+    oci = oci.delta
+  }
+
+  account       = "delta"
+  instance_name = each.key
+
+  compartment_id      = module.delta_compartment.id
+  availability_domain = local.delta_availability_domain
+
+  shape = local.oci_compute_types[each.value.type].shape
+
+  image_id = local.oci_compute_types[each.value.type].image_ocids.delta
+
+  boot_volume_size_in_gbs = each.value.boot_volume_size_in_gbs
+
+  subnet_id = module.delta_subnet.id
+
+  nsg_ids = [
+    for name in each.value.nsgs : module.delta_nsg[name].id
+  ]
+
+  groups = each.value.groups
+
+  assign_public_ip = try(each.value.assign_public_ip, true)
+
+  shape_config = each.value.type == "A1" ? {
+    ocpus         = each.value.ocpus
+    memory_in_gbs = each.value.memory_in_gbs
+  } : null
+
+  metadata = {
+    ssh_authorized_keys = file("/workspaces/homelab/secrets/ubuntu_authorized_key.pub")
+  }
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.delta
+  )
+}
+
+module "zulu_compute" {
+  source   = "./modules/oci_compute"
+  for_each = local.oci_instances.zulu
+
+  providers = {
+    oci = oci.zulu
+  }
+
+  account       = "zulu"
+  instance_name = each.key
+
+  compartment_id      = module.zulu_compartment.id
+  availability_domain = local.zulu_availability_domain
+
+  shape = local.oci_compute_types[each.value.type].shape
+
+  image_id = local.oci_compute_types[each.value.type].image_ocids.zulu
+
+  boot_volume_size_in_gbs = each.value.boot_volume_size_in_gbs
+
+  subnet_id = module.zulu_subnet.id
+
+  nsg_ids = [
+    for name in each.value.nsgs : module.zulu_nsg[name].id
+  ]
+
+  groups = each.value.groups
+
+  assign_public_ip = try(each.value.assign_public_ip, true)
+
+  shape_config = each.value.type == "A1" ? {
+    ocpus         = each.value.ocpus
+    memory_in_gbs = each.value.memory_in_gbs
+  } : null
+
+  metadata = {
+    ssh_authorized_keys = file("/workspaces/homelab/secrets/ubuntu_authorized_key.pub")
+  }
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.zulu
+  )
+}

@@ -74,6 +74,76 @@ locals {
 
   delta_nsgs = local.nsgs
   zulu_nsgs  = local.nsgs
+
+  ### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+  ### OCI Compute
+  ### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+  oci_compute_types = {
+    A1 = {
+      shape = "VM.Standard.A1.Flex"
+
+      image_ocids = {
+        delta = "ocid1.image.oc1.eu-frankfurt-1.aaaaaaaajaghw334hsp2tdpln4iz2cxxugc7umhdfbzuuz5cmiwrruypc74a"
+        zulu  = "ocid1.image.oc1.eu-amsterdam-1.aaaaaaaafrnr2gqspx73c7ggho7oyw7d5ga5ooqd26vlkqsxtwktq7sv5ona"
+      }
+    }
+
+    E2 = {
+      shape = "VM.Standard.E2.1.Micro"
+
+      image_ocids = {
+        delta = "ocid1.image.oc1.eu-frankfurt-1.aaaaaaaa4ypfpfiyiipc4ruhign4dn7da6vsxr5ippirynajclxnsqvmxqxq"
+        zulu  = "ocid1.image.oc1.eu-amsterdam-1.aaaaaaaa6667cafsexbbwkp4pgvscbd22tqdjcxaqehygxjx3j6x3u2gwfsa"
+      }
+    }
+  }
+
+  oci_instances = {
+    delta = {
+      alpha = {
+        type                    = "A1"
+        ocpus                   = 1
+        memory_in_gbs           = 4
+        boot_volume_size_in_gbs = 50
+
+        nsgs = [
+          "ssh"
+        ]
+        groups = [
+          "netbird"
+        ]
+      }
+
+      # bravo = {
+      #   type                    = "E2"
+      #   boot_volume_size_in_gbs = 50
+
+      #   nsgs = [
+      #     "ssh"
+      #   ]
+      #   groups = [
+      #     "netbird"
+      #   ]
+      # }
+    }
+
+    zulu = {
+      alpha = {
+        type                    = "A1"
+        ocpus                   = 1
+        memory_in_gbs           = 4
+        boot_volume_size_in_gbs = 50
+
+        nsgs = [
+          "ssh"
+        ]
+        groups = [
+          "netbird"
+        ]
+      }
+    }
+  }
 }
 
 
