@@ -1,0 +1,16 @@
+---
+users_groups:
+  - name: docker
+    state: present
+
+users_accounts:
+  - name: zakhar
+    state: present
+    groups:
+      - sudo
+      - docker
+    shell: /bin/bash
+    create_home: true
+    sudo: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFrI1bsCqb42p7wsr5TA9i+lD03nG1XaOQQpZ0DPtfU zaharsk@gmail.com

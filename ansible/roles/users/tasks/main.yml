@@ -1,0 +1,102 @@
+---
+- name: Validate group definitions
+  ansible.builtin.assert:
+    that:
+      - item.name is defined
+      - item.name | length > 0
+      - item.state | default('present') in ['present', 'absent']
+    fail_msg: "Invalid group definition: {{ item }}"
+  loop: "{{ users_groups }}"
+  loop_control:
+    label: "{{ item.name | default('undefined') }}"
+
+- name: Validate user definitions
+  ansible.builtin.assert:
+    that:
+      - item.name is defined
+      - item.name | length > 0
+      - item.state | default('present') in ['present', 'absent']
+    fail_msg: "Invalid user definition: {{ item }}"
+  loop: "{{ users_accounts }}"
+  loop_control:
+    label: "{{ item.name | default('undefined') }}"
+
+- name: Create groups
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    state: present
+  loop: "{{ users_groups }}"
+  when: item.state | default('present') == 'present'
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create and configure users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: present
+    groups: "{{ item.groups | default([]) | join(',') }}"
+    append: true
+    shell: "{{ item.shell | default('/usr/sbin/nologin') }}"
+    create_home: "{{ item.create_home | default(true) }}"
+  loop: "{{ users_accounts }}"
+  when: item.state | default('present') == 'present'
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Configure SSH authorized keys
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_authorized_keys | join('\n') }}"
+    state: present
+    exclusive: true
+  loop: "{{ users_accounts }}"
+  when:
+    - item.state | default('present') == 'present'
+    - item.ssh_authorized_keys | default([]) | length > 0
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Configure passwordless sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ item.name }}"
+    content: "{{ item.name }} ALL=(ALL:ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+  loop: "{{ users_accounts }}"
+  when:
+    - item.state | default('present') == 'present'
+    - item.sudo | default(false) | bool
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove sudoers configuration
+  ansible.builtin.file:
+    path: "/etc/sudoers.d/{{ item.name }}"
+    state: absent
+  loop: "{{ users_accounts }}"
+  when:
+    - item.state | default('present') == 'absent'
+      or not (item.sudo | default(false) | bool)
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: absent
+    remove: "{{ item.remove | default(true) }}"
+  loop: "{{ users_accounts }}"
+  when: item.state | default('present') == 'absent'
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove groups
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    state: absent
+  loop: "{{ users_groups }}"
+  when: item.state | default('present') == 'absent'
+  loop_control:
+    label: "{{ item.name }}"

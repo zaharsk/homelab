@@ -1,0 +1,10 @@
+---
+- name: Manage users and groups
+  hosts: all
+  become: true
+
+  vars:
+    ansible_port: "{{ homelab_ssh_port }}"
+
+  roles:
+    - users
