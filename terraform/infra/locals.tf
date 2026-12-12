@@ -111,6 +111,7 @@ locals {
           "ssh"
         ]
         groups = [
+          "docker",
           "netbird"
         ]
       }
@@ -125,6 +126,8 @@ locals {
           "ssh"
         ]
         groups = [
+          "k3s_cluster",
+          "k3s_agent",
           "netbird"
         ]
       }
@@ -153,6 +156,8 @@ locals {
           "ssh"
         ]
         groups = [
+          "k3s_cluster",
+          "k3s_server",
           "netbird"
         ]
       }
@@ -167,11 +172,11 @@ locals {
           "ssh"
         ]
         groups = [
+          "k3s_cluster",
+          "k3s_agent",
           "netbird"
         ]
       }
     }
   }
 }
-
-

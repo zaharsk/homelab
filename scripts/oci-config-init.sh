@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 
-set -ueo pipefail
+set -euo pipefail
 
 OCI_DIR="${HOME}/.oci"
 OCI_CONFIG="${OCI_DIR}/config"
 
+mkdir -p "${OCI_DIR}"
+chmod 700 "${OCI_DIR}"
+
 source /workspaces/homelab/secrets/oci.env
 
 # Create configuration only once.
-if [[ ! -f "$OCI_CONFIG" ]]; then
-    cat >"$OCI_CONFIG" <<EOF
+if [[ ! -s "${OCI_CONFIG}" ]]; then
+    cat >"${OCI_CONFIG}" <<EOF
 [DELTA]
 user=${DELTA_USER}
 fingerprint=${DELTA_FINGERPRINT}
@@ -25,11 +28,12 @@ region=${ZULU_REGION}
 key_file=${OCI_DIR}/zulu_api_key.pem
 EOF
 
-    chmod 600 "$OCI_CONFIG"
+    chmod 600 "${OCI_CONFIG}"
     echo "Created OCI CLI configuration."
 else
     echo "OCI CLI configuration already exists."
 fi
 
-cp /workspaces/homelab/secrets/*_api_key.pem ${OCI_DIR}
-chmod 600 ${OCI_DIR}/*_api_key.pem
+# Copy API keys.
+cp /workspaces/homelab/secrets/*_api_key.pem "${OCI_DIR}/"
+chmod 600 "${OCI_DIR}"/*_api_key.pem

@@ -26,7 +26,7 @@ oci os bucket create \
 oci os bucket get \
     --bucket-name homelab-tf-state \
     --profile <profile name> \
-    --query 'data.{OCID: id, name: name, namespace: namespace}' \
+    --query 'data.{OCID: id, name: name}' \
     | jq
 ```
 
@@ -35,7 +35,6 @@ oci os bucket get \
 ```bash
 oci os object list \
     --bucket-name homelab-tf-state \
-    --namespace-name <bucket namespace> \
     --profile <profile name> \
     | jq
 ```
