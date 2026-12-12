@@ -1,8 +1,8 @@
 [Main](../README.md)
 
-## Common
+## 00 Common
 
-### Host SSH key
+### 00-01 Host SSH key
 
 ```bash
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519
