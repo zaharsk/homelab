@@ -1,0 +1,5 @@
+---
+- name: Save firewall rules
+  ansible.builtin.command:
+    cmd: netfilter-persistent save
+  changed_when: true

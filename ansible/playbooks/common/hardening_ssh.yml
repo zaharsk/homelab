@@ -1,0 +1,148 @@
+---
+- name: Harden SSH configuration
+  hosts: all
+  become: true
+  serial: 1
+  any_errors_fatal: true
+
+  vars:
+    ssh_config_file: /etc/ssh/sshd_config.d/00-homelab.conf
+    ssh_socket_config_dir: /etc/systemd/system/ssh.socket.d
+    ssh_socket_config_file: /etc/systemd/system/ssh.socket.d/addresses.conf
+
+  pre_tasks:
+    - name: Configure OCI firewall
+      ansible.builtin.include_role:
+        name: configure_oci_firewall
+      when: "'oci' in group_names"
+
+    - name: Apply firewall handlers
+      ansible.builtin.meta: flush_handlers
+
+  tasks:
+    # Stage 1: Enable both ports
+
+    - name: Create SSH socket configuration directory
+      ansible.builtin.file:
+        path: "{{ ssh_socket_config_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Configure SSH with ports 22 and new port
+      ansible.builtin.copy:
+        dest: "{{ ssh_config_file }}"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          Port 22
+          Port {{ homelab_ssh_port }}
+
+          PubkeyAuthentication yes
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitRootLogin no
+
+    - name: Configure SSH socket with ports 22 and new port
+      ansible.builtin.copy:
+        dest: "{{ ssh_socket_config_file }}"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Socket]
+          ListenStream=
+          ListenStream=0.0.0.0:22
+          ListenStream=[::]:22
+          ListenStream=0.0.0.0:{{ homelab_ssh_port }}
+          ListenStream=[::]:{{ homelab_ssh_port }}
+          BindIPv6Only=ipv6-only
+
+    - name: Validate SSH configuration
+      ansible.builtin.command:
+        cmd: /usr/sbin/sshd -t
+      changed_when: false
+
+    - name: Reload systemd and restart SSH socket
+      ansible.builtin.systemd_service:
+        name: ssh.socket
+        state: restarted
+        daemon_reload: true
+
+    - name: Restart SSH service
+      ansible.builtin.systemd_service:
+        name: ssh.service
+        state: restarted
+
+    # Stage 2: Verify new port
+
+    - name: Switch Ansible connection to new SSH port
+      ansible.builtin.set_fact:
+        ansible_port: "{{ homelab_ssh_port }}"
+
+    - name: Reset SSH connection
+      ansible.builtin.meta: reset_connection
+
+    - name: Wait for SSH connection on new port
+      ansible.builtin.wait_for_connection:
+        delay: 2
+        timeout: 60
+        connect_timeout: 5
+
+    # Stage 3: Remove old port
+
+    - name: Configure SSH with new port only
+      ansible.builtin.copy:
+        dest: "{{ ssh_config_file }}"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          Port {{ homelab_ssh_port }}
+
+          PubkeyAuthentication yes
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitRootLogin no
+
+    - name: Configure SSH socket with new port only
+      ansible.builtin.copy:
+        dest: "{{ ssh_socket_config_file }}"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Socket]
+          ListenStream=
+          ListenStream=0.0.0.0:{{ homelab_ssh_port }}
+          ListenStream=[::]:{{ homelab_ssh_port }}
+          BindIPv6Only=ipv6-only
+
+    - name: Validate final SSH configuration
+      ansible.builtin.command:
+        cmd: /usr/sbin/sshd -t
+      changed_when: false
+
+    - name: Reload systemd and restart SSH socket
+      ansible.builtin.systemd_service:
+        name: ssh.socket
+        state: restarted
+        daemon_reload: true
+
+    - name: Restart SSH service
+      ansible.builtin.systemd_service:
+        name: ssh.service
+        state: restarted
+
+    # Stage 4: Final verification
+
+    - name: Reset SSH connection
+      ansible.builtin.meta: reset_connection
+
+    - name: Verify final SSH connection
+      ansible.builtin.wait_for_connection:
+        delay: 2
+        timeout: 60
+        connect_timeout: 5

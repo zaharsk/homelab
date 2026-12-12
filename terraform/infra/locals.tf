@@ -112,7 +112,8 @@ locals {
         ]
         groups = [
           "docker",
-          "netbird"
+          "netbird",
+          "oci"
         ]
       }
 
@@ -128,7 +129,8 @@ locals {
         groups = [
           "k3s_cluster",
           "k3s_agent",
-          "netbird"
+          "netbird",
+          "oci"
         ]
       }
 
@@ -158,7 +160,8 @@ locals {
         groups = [
           "k3s_cluster",
           "k3s_server",
-          "netbird"
+          "netbird",
+          "oci"
         ]
       }
 
@@ -174,7 +177,8 @@ locals {
         groups = [
           "k3s_cluster",
           "k3s_agent",
-          "netbird"
+          "netbird",
+          "oci"
         ]
       }
     }
