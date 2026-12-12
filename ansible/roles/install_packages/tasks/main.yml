@@ -1,0 +1,7 @@
+---
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ install_packages_list }}"
+    state: present
+    update_cache: false
+    lock_timeout: 600

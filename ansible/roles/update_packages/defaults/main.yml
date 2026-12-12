@@ -1,0 +1,4 @@
+---
+update_packages_reboot_timeout: 600
+update_packages_post_reboot_delay: 10
+update_packages_lock_timeout: 600

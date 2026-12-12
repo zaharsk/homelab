@@ -1,0 +1,14 @@
+---
+- name: Update systems and configure base packages
+  hosts: all
+  become: true
+  serial: 1
+  any_errors_fatal: true
+
+  vars:
+    ansible_port: "{{ homelab_ssh_port }}"
+
+  roles:
+    - update_packages
+    - install_packages
+    - configure_packages

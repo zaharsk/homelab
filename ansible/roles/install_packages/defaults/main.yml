@@ -1,0 +1,41 @@
+---
+install_packages_list:
+  # Version control
+  - git
+
+  # Editors
+  - neovim
+
+  # Terminal tools
+  - mc
+  # - tmux
+  # - htop
+  # - less
+
+  # System utilities
+  - curl
+  - wget
+  - jq
+  # - tree
+  # - rsync
+  # - unzip
+  # - zip
+  # - file
+
+  # Network utilities
+  # - ca-certificates
+  # - dnsutils
+  # - iputils-ping
+  # - iproute2
+  # - net-tools
+  # - traceroute
+  # - tcpdump
+  # - netcat-openbsd
+  # - openssh-client
+
+  # Development tools
+  # - build-essential
+
+  # Shell utilities
+  # - bash-completion
+  # - sudo

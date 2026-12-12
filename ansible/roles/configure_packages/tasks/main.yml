@@ -1,0 +1,74 @@
+---
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Set Neo VIM as default editor
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+- name: Configure Neovim as system editor
+  community.general.alternatives:
+    name: editor
+    path: /usr/bin/nvim
+    link: /usr/bin/editor
+    priority: 60
+
+- name: Set EDITOR environment variable
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    regexp: "^EDITOR="
+    line: "EDITOR=nvim"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Set VISUAL environment variable
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    regexp: "^VISUAL="
+    line: "VISUAL=nvim"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### Add xterm-ghostty for all users
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+- name: Install ncurses utilities
+  ansible.builtin.apt:
+    name: ncurses-bin
+    state: present
+    update_cache: true
+
+- name: Create terminfo source directory
+  ansible.builtin.file:
+    path: /usr/local/share/terminfo-src
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy Ghostty terminfo source
+  ansible.builtin.copy:
+    src: xterm-ghostty.terminfo
+    dest: /usr/local/share/terminfo-src/xterm-ghostty.terminfo
+    owner: root
+    group: root
+    mode: "0644"
+  register: configure_packages_xterm_source
+
+- name: Check system Ghostty terminfo entry
+  ansible.builtin.stat:
+    path: /usr/share/terminfo/x/xterm-ghostty
+  register: configure_packages_xterm_entry
+
+- name: Compile Ghostty terminfo
+  ansible.builtin.command:
+    argv:
+      - tic
+      - -x
+      - -o
+      - /usr/share/terminfo
+      - /usr/local/share/terminfo-src/xterm-ghostty.terminfo
+  when: >
+    configure_packages_xterm_source.changed or
+    not configure_packages_xterm_entry.stat.exists
+  changed_when: true
