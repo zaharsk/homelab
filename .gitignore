@@ -56,3 +56,7 @@ terraform/infra/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# TMP
+selfhosting
+backup

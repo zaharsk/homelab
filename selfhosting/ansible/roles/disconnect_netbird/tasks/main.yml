@@ -1,6 +1,0 @@
----
-- name: Deregister node from NetBird
-  ansible.builtin.command:
-    cmd: netbird deregister
-  register: disconnect_netbird_result
-  changed_when: disconnect_netbird_result.rc == 0

@@ -1,9 +1,0 @@
----
-- name: Reset SSH connection
-  ansible.builtin.meta: reset_connection
-
-- name: Verify SSH connection on target port
-  ansible.builtin.wait_for_connection:
-    delay: 2
-    sleep: 3
-    timeout: 60

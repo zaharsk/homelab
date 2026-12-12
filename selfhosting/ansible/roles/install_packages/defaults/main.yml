@@ -1,9 +1,0 @@
----
-install_packages_list:
-  - mc
-  - neovim
-  - wget
-  - curl
-  - tcpdump
-  - jq
-  - python3-debian
