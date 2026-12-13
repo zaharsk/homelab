@@ -1,41 +1,76 @@
 [Main](../README.md)
 
-## 01 Oracle Cloud Infrasructure
+## [01] Oracle Cloud Infrasructure
 
-## 01-01 Copy keys
+## [01-01] Create session
 
 ```bash
-./scripts/oci_config_init.sh
+oci session authenticate --region eu-frankfurt-1 --profile-name DELTA
 ```
 
-## 01-02 Create a bucket for Terraform state
+```bash
+oci session authenticate --region eu-amsterdam-1 --profile-name ZULU
+```
+
+## [01-02] Refresh session
+
+```bash
+oci session refresh --profile DELTA
+```
+
+```bash
+oci session refresh --profile ZULU
+```
+
+## [01-03] Get compartment ID
+
+```bash
+oci iam compartment list --profile DELTA --auth security_token | jq -r '.data[0]."compartment-id"'
+```
+
+```bash
+oci iam compartment list --profile ZULU --auth security_token | jq -r '.data[0]."compartment-id"'
+```
+
+## [01-04] Create a bucket for Terraform state
 
 ```bash
 oci os bucket create \
+    --profile %PROFILE_NAME% \
+    --auth security_token \
+    --compartment-id %PROFILE_TENANCY_OCID% \
+    --region %PROFILE_REGION% \
     --name homelab-tf-state \
-    --compartment-id <profile tenancy OCID> \
-    --profile <profile name> \
-    --region <profile region> \
     --public-access-type NoPublicAccess \
     --versioning Enabled
 ```
 
-## 01-03 Get bucket information
+## [01-05] Get bucket information
 
 ```bash
 oci os bucket get \
+	--profile %PROFILE_NAME% \
+	--auth security_token \
     --bucket-name homelab-tf-state \
-    --profile <profile name> \
+    | jq
+```
+
+```bash
+oci os bucket get \
+	--profile %PROFILE_NAME% \
+	--auth security_token \
+    --bucket-name homelab-tf-state \
     --query 'data.{OCID: id, name: name}' \
     | jq
 ```
 
-## 01-04 Get bucket content
+## [01-06] Get bucket content
 
 ```bash
 oci os object list \
+    --profile ZULU \
+    --auth security_token \
     --bucket-name homelab-tf-state \
-    --profile <profile name> \
     | jq
 ```
 

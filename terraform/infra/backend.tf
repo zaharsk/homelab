@@ -5,7 +5,8 @@ terraform {
     namespace = "axnvuhmeh5mp"
     # Optional
     key                 = "infra.tfstate"
-    auth                = "APIKey"
+    auth                = "SecurityToken"
     config_file_profile = "ZULU"
+    region              = "eu-amsterdam-1"
   }
 }

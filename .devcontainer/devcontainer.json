@@ -69,52 +69,48 @@
 
         "[terraform]": {
           "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": false,
           "editor.codeActionsOnSave": {
             "source.formatAll.terraform": "explicit"
           }
         },
         "[terraform-vars]": {
           "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": false,
           "editor.codeActionsOnSave": {
             "source.formatAll.terraform": "explicit"
           }
         },
         "[terraform-stack]": {
           "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": false,
           "editor.codeActionsOnSave": {
             "source.formatAll.terraform": "explicit"
           }
         },
         "[terraform-deploy]": {
           "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": false,
           "editor.codeActionsOnSave": {
             "source.formatAll.terraform": "explicit"
           }
         },
         "[terraform-test]": {
           "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": false,
           "editor.codeActionsOnSave": {
             "source.formatAll.terraform": "explicit"
           }
         },
         "[terraform-mock]": {
           "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": false,
           "editor.codeActionsOnSave": {
             "source.formatAll.terraform": "explicit"
           }
         },
         "[terraform-search]": {
           "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": false,
           "editor.codeActionsOnSave": {
             "source.formatAll.terraform": "explicit"
           }
+        },
+        "[dotenv]": {
+          "editor.defaultFormatter": "IronGeek.vscode-env"
         }
       },
 
