@@ -1,0 +1,12 @@
+---
+- name: Configure NetBird
+  hosts: netbird
+  become: true
+  serial: 1
+  any_errors_fatal: true
+
+  vars:
+    ansible_port: "{{ homelab_ssh_port }}"
+
+  roles:
+    - netbird
