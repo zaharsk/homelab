@@ -181,6 +181,19 @@ locals {
           "oci"
         ]
       }
+
+      charlie = {
+        type                    = "E2"
+        boot_volume_size_in_gbs = 50
+
+        nsgs = [
+          "ssh"
+        ]
+        groups = [
+          "netbird",
+          "oci"
+        ]
+      }
     }
   }
 }
