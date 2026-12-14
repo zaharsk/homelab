@@ -6,10 +6,6 @@ import sys
 from pathlib import Path
 
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-TERRAFORM_DIR = ROOT_DIR / "terraform" / "infra"
-
-
 def terraform_output(name):
     result = subprocess.run(
         ["terraform", "output", "-json", name],
@@ -20,6 +16,10 @@ def terraform_output(name):
     )
 
     return json.loads(result.stdout)
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+TERRAFORM_DIR = ROOT_DIR / "terraform" / "infra"
 
 
 def get_inventory():
@@ -58,9 +58,6 @@ def get_inventory():
             inventory["_meta"]["hostvars"][hostname] = {
                 "ansible_host": instance["public_ip"],
                 "ansible_user": "ubuntu",
-                "ansible_ssh_private_key_file": str(
-                    ROOT_DIR / "secrets" / "ubuntu_authorized_key"
-                ),
                 "private_ip": instance["private_ip"],
                 "oci_instance_id": instance["id"],
                 "oci_shape": instance["shape"],

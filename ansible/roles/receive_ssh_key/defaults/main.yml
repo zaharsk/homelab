@@ -1,0 +1,12 @@
+---
+# OCI Vault secret
+receive_ssh_key_secret_id: "{{ oci_ubuntu_ssh_key_secret_id }}"
+receive_ssh_key_secret_stage: CURRENT
+
+# OCI authentication
+receive_ssh_key_auth_type: security_token
+receive_ssh_key_config_file_location: "{{ lookup('env', 'HOME') }}/.oci/config"
+receive_ssh_key_config_profile_name: ZULU
+
+# Ansible fact name
+receive_ssh_key_fact_name: ubuntu_ssh_private_key

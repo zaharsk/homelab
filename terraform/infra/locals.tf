@@ -211,8 +211,9 @@ locals {
     ])
 
     zulu = toset([
-      "netbird_api_token",
       "cloudflare_api_token",
+      "netbird_setup_key",
+      "ubuntu-user-ssh-key"
     ])
   }
 }

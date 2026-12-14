@@ -29,4 +29,4 @@ bash -c "$(curl -L https://raw.githubusercontent.com/oracle/oci-cli/master/scrip
 ### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
 
 chmod 755 /workspaces/homelab/ansible
-/usr/local/py-utils/venvs/ansible-core/bin/python -m pip install netaddr kubernetes
+pipx inject ansible-core netaddr kubernetes oci

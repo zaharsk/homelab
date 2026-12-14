@@ -13,7 +13,7 @@
     },
     "ghcr.io/devcontainers/features/terraform:1.5.1": {},
     "ghcr.io/sliekens/devcontainer-features/ansible-core:1": {
-      "collections": "community.general,ansible.posix,ansible.utils,kubernetes.core,git+https://github.com/k3s-io/k3s-ansible.git",
+      "collections": "community.general,ansible.posix,ansible.utils,kubernetes.core,oracle.oci,git+https://github.com/k3s-io/k3s-ansible.git",
       "roles": ""
     },
     "ghcr.io/sliekens/devcontainer-features/ansible-lint:1": {}
@@ -23,7 +23,8 @@
   "postCreateCommand": ".devcontainer/post-create-command.sh",
 
   "remoteEnv": {
-    "PATH": "${containerEnv:PATH}:/home/vscode/bin:/home/vscode/lib/oracle-cli/bin"
+    "PATH": "${containerEnv:PATH}:/home/vscode/bin:/home/vscode/lib/oracle-cli/bin",
+    "ANSIBLE_CONFIG": "${containerWorkspaceFolder}/ansible/ansible.cfg"
   },
 
   "customizations": {
@@ -66,6 +67,8 @@
 
         "ansible.lightspeed.enabled": false,
         "ansible.lightspeed.suggestions.enabled": false,
+
+        "confetti.format.enable": true,
 
         "[terraform]": {
           "editor.defaultFormatter": "hashicorp.terraform",
@@ -110,7 +113,15 @@
           }
         },
         "[dotenv]": {
-          "editor.defaultFormatter": "IronGeek.vscode-env"
+          "editor.defaultFormatter": "rhevorn.confetti"
+        },
+
+        "[properties]": {
+          "editor.defaultFormatter": "rhevorn.confetti"
+        },
+
+        "[ini]": {
+          "editor.defaultFormatter": "rhevorn.confetti"
         }
       },
 
@@ -123,7 +134,8 @@
         "tamasfe.even-better-toml",
         "DevGlobe.devglobe",
         // --- --- --- //
-        "redhat.ansible"
+        "redhat.ansible",
+        "rhevorn.confetti"
       ]
     }
   },

@@ -95,13 +95,49 @@ oci kms management vault list --auth security_token --all \
     | jq
 ```
 
-### [01-09] Get all OCI Vault secrets
+### [01-09] Get OCI Vault info
+
+```bash
+oci kms management vault get --auth security_token \
+    --profile ZULU \
+    --vault-id %VAULT_ID% \
+    | jq
+```
+
+### [01-10] Get Vault Master Encryption Key
+
+```bash
+oci kms management key list --auth security_token --all \
+    --profile ZULU \
+    --compartment-id %HOMELAB_COMPARTMENT_ID% \
+    --endpoint %VAULT_MANAGEMENT_ENDPOINT% \
+    | jq
+```
+
+### [01-11] Create OCI Vault secret from file
+
+USE Terraform `terraform/infra/locals.tf`!
+
+<!-- ```bash
+SECRET_FILE_PATH="./secrets/ubuntu_authorized_key"
+oci vault secret create-base64 --auth security_token \
+	--profile ZULU \
+	--compartment-id %HOMELAB_COMPARTMENT_ID% \
+	--key-id %VAULT_Master_Encryption_Key% \
+	--vault-id "%VAULT_ID%" \
+	--secret-name "ubuntu-user-ssh-key" \
+	--description "Homelab SSH private key for ubuntu user" \
+	--secret-content-content "$(base64 -w 0 "$SECRET_FILE_PATH")" \
+	| jq
+``` -->
+
+### [01-10] Get all OCI Vault secrets
 
 ```bash
 oci vault secret list --auth security_token --all \
     --profile ZULU \
     --compartment-id %HOMELAB_COMPARTMENT_ID% \
-    | jq
+    | jq -r '.data[] | [."secret-name", ."id"] | @tsv'
 ```
 
 ```bash
@@ -115,9 +151,9 @@ oci vault secret list --auth security_token --all \
         }'
 ```
 
-### [01-10] Get one secret
+### [01-11] Get one secret
 
-#### [01-10-01] Get secret info
+#### [01-11-01] Get secret info
 
 ```bash
 oci vault secret get --auth security_token \
@@ -126,7 +162,7 @@ oci vault secret get --auth security_token \
 	| jq
 ```
 
-#### [01-10-02] Get secret content
+#### [01-11-02] Get secret content
 
 ```bash
 oci secrets secret-bundle get --auth security_token \
@@ -136,7 +172,7 @@ oci secrets secret-bundle get --auth security_token \
         | base64 --decode && echo
 ```
 
-### [01-11] Update secret
+### [01-12] Update secret
 
 ```bash
 SECRET_CONTENT="UPDATED_SECRET_CONTENT"
@@ -148,7 +184,7 @@ oci vault secret update-base64 --auth security_token \
   | jq '."data" | {"current-version-number" : ."current-version-number"}'
 ```
 
-### [01-12] Delete secret
+### [01-13] Delete secret
 
 USE Terraform `terraform/infra/locals.tf`!
 

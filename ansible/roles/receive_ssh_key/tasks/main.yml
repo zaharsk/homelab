@@ -1,0 +1,32 @@
+---
+- name: Validate OCI Vault secret ID
+  ansible.builtin.assert:
+    that:
+      - receive_ssh_key_secret_id is defined
+      - receive_ssh_key_secret_id | length > 0
+    fail_msg: OCI Vault secret ID is not configured.
+
+- name: Retrieve SSH private key from OCI Vault
+  oracle.oci.oci_secrets_secret_bundle_facts:
+    secret_id: "{{ receive_ssh_key_secret_id }}"
+    stage: "{{ receive_ssh_key_secret_stage }}"
+    auth_type: "{{ receive_ssh_key_auth_type }}"
+    config_file_location: "{{ receive_ssh_key_config_file_location }}"
+    config_profile_name: "{{ receive_ssh_key_config_profile_name }}"
+  register: receive_ssh_key_secret
+  no_log: true
+
+- name: Validate SSH private key content
+  ansible.builtin.assert:
+    that:
+      - receive_ssh_key_secret.secret_bundle.secret_bundle_content.content_type == "BASE64"
+      - receive_ssh_key_secret.secret_bundle.secret_bundle_content.content | length > 0
+    fail_msg: OCI Vault secret does not contain valid BASE64 content.
+
+- name: Store decoded SSH private key in Ansible fact
+  ansible.builtin.set_fact:
+    "{{ receive_ssh_key_fact_name }}": >-
+      {{ receive_ssh_key_secret.secret_bundle.secret_bundle_content.content
+         | b64decode }}
+    cacheable: false
+  no_log: true
