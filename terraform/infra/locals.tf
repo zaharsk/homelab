@@ -79,6 +79,10 @@ locals {
   ### OCI Compute
   ### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
 
+  ubuntu_user_ssh_keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPf1eBQZohkDZK6yT0k4MOOa56AT3zNsEOLMrpGlrFuy ubuntu@selfhosting"
+  ]
+
   oci_compute_types = {
     A1 = {
       shape = "VM.Standard.A1.Flex"

@@ -341,7 +341,7 @@ module "delta_compute" {
   } : null
 
   metadata = {
-    ssh_authorized_keys = file("/workspaces/homelab/secrets/ubuntu_authorized_key.pub")
+    ssh_authorized_keys = "${join("\n", local.ubuntu_user_ssh_keys)}\n"
   }
 
   freeform_tags = merge(
@@ -386,7 +386,7 @@ module "zulu_compute" {
   } : null
 
   metadata = {
-    ssh_authorized_keys = file("/workspaces/homelab/secrets/ubuntu_authorized_key.pub")
+    ssh_authorized_keys = "${join("\n", local.ubuntu_user_ssh_keys)}\n"
   }
 
   freeform_tags = merge(
