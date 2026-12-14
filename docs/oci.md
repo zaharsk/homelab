@@ -22,7 +22,7 @@ oci session refresh --profile DELTA
 oci session refresh --profile ZULU
 ```
 
-## [01-03] Get compartment ID
+## [01-03] Get root compartment ID
 
 ```bash
 oci iam compartment list --profile DELTA --auth security_token | jq -r '.data[0]."compartment-id"'
@@ -56,9 +56,8 @@ oci os bucket get \
 ```
 
 ```bash
-oci os bucket get \
+oci os bucket get --auth security_token \
 	--profile %PROFILE_NAME% \
-	--auth security_token \
     --bucket-name homelab-tf-state \
     --query 'data.{OCID: id, name: name}' \
     | jq
@@ -67,11 +66,90 @@ oci os bucket get \
 ## [01-06] Get bucket content
 
 ```bash
-oci os object list \
+oci os object list --auth security_token \
     --profile ZULU \
-    --auth security_token \
     --bucket-name homelab-tf-state \
     | jq
 ```
+
+### [01-07] Get Homelab compartment ID
+
+```bash
+oci iam compartment list --auth security_token \
+    --profile DELTA \
+    | jq -r '.data[] | [."name", ."id"] | @tsv'
+```
+
+```bash
+oci iam compartment list --auth security_token \
+    --profile ZULU \
+    | jq -r '.data[] | [."name", ."id"] | @tsv'
+```
+
+### [01-08] Get all OCI Vaults
+
+```bash
+oci kms management vault list --auth security_token --all \
+    --profile ZULU \
+	--compartment-id %HOMELAB_COMPARTMENT_ID% \
+    | jq
+```
+
+### [01-09] Get all OCI Vault secrets
+
+```bash
+oci vault secret list --auth security_token --all \
+    --profile ZULU \
+    --compartment-id %HOMELAB_COMPARTMENT_ID% \
+    | jq
+```
+
+```bash
+oci vault secret list --auth security_token --all \
+    --profile ZULU \
+    --compartment-id %HOMELAB_COMPARTMENT_ID% \
+    | jq '.data[] | {
+        "secret-name": ."secret-name",
+        "vault-id": ."vault-id",
+        id: .id
+        }'
+```
+
+### [01-10] Get one secret
+
+#### [01-10-01] Get secret info
+
+```bash
+oci vault secret get --auth security_token \
+	--profile ZULU \
+	--secret-id %SECRET_ID% \
+	| jq
+```
+
+#### [01-10-02] Get secret content
+
+```bash
+oci secrets secret-bundle get --auth security_token \
+        --profile ZULU \
+        --secret-id %SECRET_ID% \
+        | jq -r '."data" ."secret-bundle-content" ."content"' \
+        | base64 --decode && echo
+```
+
+### [01-11] Update secret
+
+```bash
+SECRET_CONTENT="UPDATED_SECRET_CONTENT"
+oci vault secret update-base64 --auth security_token \
+  --profile ZULU \
+  --secret-id %SECRET_ID% \
+  --secret-content-content "$(printf '%s' "$SECRET_CONTENT" | base64 -w 0)" \
+  --secret-content-stage CURRENT \
+  | jq '."data" | {"current-version-number" : ."current-version-number"}'
+```
+
+### [01-12] Delete secret
+
+USE Terraform `terraform/infra/locals.tf`!
 
 [Main](../README.md)

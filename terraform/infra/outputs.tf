@@ -125,3 +125,39 @@ output "zulu_compute_instances" {
     }
   }
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### OCI Vault
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+output "delta_vault" {
+  description = "DELTA Vault information."
+
+  value = {
+    vault_id            = module.delta_vault.vault_id
+    vault_name          = module.delta_vault.vault_name
+    vault_state         = module.delta_vault.vault_state
+    key_id              = module.delta_vault.key_id
+    key_name            = module.delta_vault.key_name
+    key_state           = module.delta_vault.key_state
+    management_endpoint = module.delta_vault.management_endpoint
+    crypto_endpoint     = module.delta_vault.crypto_endpoint
+    secrets             = module.delta_vault.secrets
+  }
+}
+
+output "zulu_vault" {
+  description = "ZULU Vault information."
+
+  value = {
+    vault_id            = module.zulu_vault.vault_id
+    vault_name          = module.zulu_vault.vault_name
+    vault_state         = module.zulu_vault.vault_state
+    key_id              = module.zulu_vault.key_id
+    key_name            = module.zulu_vault.key_name
+    key_state           = module.zulu_vault.key_state
+    management_endpoint = module.zulu_vault.management_endpoint
+    crypto_endpoint     = module.zulu_vault.crypto_endpoint
+    secrets             = module.zulu_vault.secrets
+  }
+}

@@ -394,3 +394,51 @@ module "zulu_compute" {
     local.account_tags.zulu
   )
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### OCI Vault
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+module "delta_vault" {
+  source = "./modules/oci_vault"
+
+  providers = {
+    oci = oci.delta
+  }
+
+  compartment_id = module.delta_compartment.id
+
+  vault_name = "homelab-secrets"
+  vault_type = "DEFAULT"
+
+  key_name = "homelab-secrets-key"
+
+  secret_names = local.vault_secrets.delta
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.delta
+  )
+}
+
+module "zulu_vault" {
+  source = "./modules/oci_vault"
+
+  providers = {
+    oci = oci.zulu
+  }
+
+  compartment_id = module.zulu_compartment.id
+
+  vault_name = "homelab-secrets"
+  vault_type = "DEFAULT"
+
+  key_name = "homelab-secrets-key"
+
+  secret_names = local.vault_secrets.zulu
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.zulu
+  )
+}
