@@ -1,4 +1,11 @@
 ---
+- name: Retrieve SSH private key from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - receive_ssh_key
+
 - name: Configure NetBird
   hosts: netbird
   become: true
@@ -7,6 +14,7 @@
 
   vars:
     ansible_port: "{{ homelab_ssh_port }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_ssh_private_key'] }}"
 
   roles:
     - netbird

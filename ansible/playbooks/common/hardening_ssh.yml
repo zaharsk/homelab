@@ -1,4 +1,11 @@
 ---
+- name: Retrieve SSH private key from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - receive_ssh_key
+
 - name: Harden SSH configuration
   hosts: all
   become: true
@@ -6,6 +13,7 @@
   any_errors_fatal: true
 
   vars:
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_ssh_private_key'] }}"
     ssh_config_file: /etc/ssh/sshd_config.d/00-homelab.conf
     ssh_socket_config_dir: /etc/systemd/system/ssh.socket.d
     ssh_socket_config_file: /etc/systemd/system/ssh.socket.d/addresses.conf
