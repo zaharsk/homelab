@@ -68,7 +68,8 @@
         "ansible.lightspeed.enabled": false,
         "ansible.lightspeed.suggestions.enabled": false,
 
-        "confetti.format.enable": true,
+        "confetti.autoDetect": true,
+        "confetti.autoDetectFormats": ["env", "ini", "properties", "toml"],
 
         "[terraform]": {
           "editor.defaultFormatter": "hashicorp.terraform",
