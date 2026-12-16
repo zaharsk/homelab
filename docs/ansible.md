@@ -73,4 +73,14 @@ ansible-playbook \
     ansible/playbooks/k3s/reset.yml
 ```
 
+#### [03-02-06] ??? UPGRADE ???
+
+#### [03-02-07] Setup Docker
+
+```bash
+ansible-playbook \
+    -i ansible/inventory/netbird.yml \
+    ansible/playbooks/common/setup_docker.yml
+```
+
 [Main](../README.md)
