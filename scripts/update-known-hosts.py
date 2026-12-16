@@ -15,6 +15,7 @@ ANSIBLE_DIR = ROOT_DIR / "ansible"
 INVENTORY_SOURCES = [
     ANSIBLE_DIR / "inventory" / "public.py",
     ANSIBLE_DIR / "inventory" / "hotel.yml",
+    ANSIBLE_DIR / "inventory" / "netbird.yml",
 ]
 
 KNOWN_HOSTS = Path.home() / ".ssh" / "known_hosts"

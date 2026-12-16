@@ -138,7 +138,7 @@ locals {
         ]
       }
 
-      # zulu = {
+      # charlie = {
       #   type                    = "E2"
       #   boot_volume_size_in_gbs = 50
 
@@ -146,7 +146,8 @@ locals {
       #     "ssh"
       #   ]
       #   groups = [
-      #     "netbird"
+      #     "netbird",
+      #     "oci"
       #   ]
       # }
     }
@@ -186,18 +187,18 @@ locals {
         ]
       }
 
-      charlie = {
-        type                    = "E2"
-        boot_volume_size_in_gbs = 50
+      # charlie = {
+      #   type                    = "E2"
+      #   boot_volume_size_in_gbs = 50
 
-        nsgs = [
-          "ssh"
-        ]
-        groups = [
-          "netbird",
-          "oci"
-        ]
-      }
+      #   nsgs = [
+      #     "ssh"
+      #   ]
+      #   groups = [
+      #     "netbird",
+      #     "oci"
+      #   ]
+      # }
     }
   }
 
@@ -211,7 +212,7 @@ locals {
     ])
 
     zulu = toset([
-      "cloudflare_api_token",
+      "k3s-cluster-token",
       "netbird_setup_key",
       "ubuntu-user-ssh-key"
     ])

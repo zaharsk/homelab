@@ -5,3 +5,4 @@
 - [[02] Terraform](docs/terraform.md)
 - [[03] Ansible](docs/ansible.md)
 - [[04] Docker](docs/docker.md)
+- [[05] k3s](docs/k3s.md)

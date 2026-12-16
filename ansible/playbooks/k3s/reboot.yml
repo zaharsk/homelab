@@ -1,0 +1,48 @@
+---
+- name: Retrieve required secrets from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    load_vault_secrets_auth_type: security_token
+    load_vault_secrets_config_profile_name: ZULU
+
+    load_vault_secrets_items:
+      - name: ubuntu_ssh_private_key
+        secret_id: "{{ oci_ubuntu_ssh_key_secret_id }}"
+
+      - name: k3s_token
+        secret_id: "{{ oci_k3s_token_secret_id }}"
+
+  roles:
+    - load_vault_secrets
+
+- name: Reboot cluster servers staggered
+  hosts: k3s_server
+  become: true
+  gather_facts: true
+  serial: 1
+
+  vars:
+    ansible_port: "{{ homelab_ssh_port }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_ssh_private_key'] }}"
+
+  tasks:
+    - name: Reboot
+      ansible.builtin.reboot:
+        test_command: kubectl get nodes
+
+- name: Reboot cluster agents staggered
+  hosts: k3s_agent
+  become: true
+  gather_facts: true
+  serial: 1
+
+  vars:
+    ansible_port: "{{ homelab_ssh_port }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_ssh_private_key'] }}"
+
+  tasks:
+    - name: Reboot
+      ansible.builtin.reboot:

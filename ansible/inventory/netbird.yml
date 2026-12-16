@@ -44,16 +44,6 @@ all:
           oci_shape: VM.Standard.A1.Flex
           oci_ubuntu_ssh_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyakes63ijngmfibtbeggqmvn36r24kopal64hndqdpygkq
           private_ip: 10.26.1.154
-        oscar-zulu-charlie: &id005
-          ansible_host: 100.76.66.161
-          ansible_user: ubuntu
-          homelab_ssh_port: 2528
-          oci_instance_id: ocid1.instance.oc1.eu-amsterdam-1.anqw2ljrztdsicycsomayuxuaze3jnclfryhgs5xem4ra65jou77rrv2i4tq
-          oci_netbird_setup_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaawtarsem4qkpavedjdr2slzm3kv64uwynzf7mfppajiq
-          oci_region: zulu
-          oci_shape: VM.Standard.E2.1.Micro
-          oci_ubuntu_ssh_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyakes63ijngmfibtbeggqmvn36r24kopal64hndqdpygkq
-          private_ip: 10.26.1.223
     docker:
       hosts:
         oscar-delta-alpha: *id001
@@ -63,7 +53,6 @@ all:
         oscar-delta-bravo: *id002
         oscar-zulu-alpha: *id003
         oscar-zulu-bravo: *id004
-        oscar-zulu-charlie: *id005
         hotel-zulu-alpha: &id006
           ansible_host: 100.76.238.176
           ansible_user: ubuntu
@@ -76,7 +65,6 @@ all:
         oscar-delta-bravo: *id002
         oscar-zulu-alpha: *id003
         oscar-zulu-bravo: *id004
-        oscar-zulu-charlie: *id005
     k3s_cluster:
       hosts:
         oscar-delta-bravo: *id002

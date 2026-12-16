@@ -48,4 +48,29 @@ ansible-playbook \
     ansible/playbooks/common/netbird.yml
 ```
 
+#### [03-02-04] Setup k3s
+
+```bash
+ansible-playbook \
+    -i ansible/inventory/netbird.yml \
+    ansible/playbooks/k3s/setup.yml
+```
+
+#### [03-02-05] Reboot k3s cluster
+
+```bash
+ansible-playbook \
+    -i ansible/inventory/netbird.yml \
+    ansible/playbooks/k3s/reboot.yml
+```
+
+#### [03-02-05] Remove machine from k3s cluster
+
+```bash
+ansible-playbook \
+    -i ansible/inventory/netbird.yml \
+    -l %MACHINE_NAME% \
+    ansible/playbooks/k3s/reset.yml
+```
+
 [Main](../README.md)
