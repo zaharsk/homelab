@@ -30,3 +30,76 @@
 
   roles:
     - netbird
+
+- name: Generate NetBird inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    inventory_directory: "{{ playbook_dir }}/../../inventory"
+    inventory_script: "{{ playbook_dir }}/../../scripts/generate_netbird_inventory.py"
+
+  tasks:
+    - name: Validate NetBird IP addresses
+      ansible.builtin.assert:
+        that:
+          - hostvars[item].netbird_ip is defined
+          - hostvars[item].netbird_ip | length > 0
+        fail_msg: "NetBird IP address is missing for {{ item }}"
+      loop: "{{ groups['netbird'] }}"
+
+    - name: Initialize NetBird IP mapping
+      ansible.builtin.set_fact:
+        netbird_ip_map: {}
+
+    - name: Build NetBird IP mapping
+      ansible.builtin.set_fact:
+        netbird_ip_map: >-
+          {{
+            netbird_ip_map
+            | combine({
+                item: hostvars[item].netbird_ip
+              })
+          }}
+      loop: "{{ groups['netbird'] }}"
+
+    - name: Initialize inventory command
+      ansible.builtin.set_fact:
+        inventory_command:
+          - ansible-inventory
+
+    - name: Add inventory sources to command
+      ansible.builtin.set_fact:
+        inventory_command: "{{ inventory_command + ['-i', item] }}"
+      loop: "{{ ansible_inventory_sources }}"
+
+    - name: Retrieve complete source inventory
+      ansible.builtin.command:
+        argv: "{{ inventory_command + ['--list'] }}"
+        chdir: "{{ playbook_dir }}/../../.."
+      register: source_inventory
+      changed_when: false
+
+    - name: Generate NetBird inventory
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ inventory_script }}"
+          - --netbird-ips
+          - "{{ netbird_ip_map | to_json }}"
+        stdin: "{{ source_inventory.stdout }}"
+      register: generated_inventory
+      changed_when: false
+
+    - name: Write NetBird inventory
+      ansible.builtin.copy:
+        dest: "{{ inventory_directory }}/netbird.yml"
+        content: "{{ generated_inventory.stdout }}"
+        mode: "0644"
+
+    - name: Display inventory result
+      ansible.builtin.debug:
+        msg:
+          - "NetBird hosts: {{ netbird_ip_map | length }}"
+          - "Inventory: ansible/inventory/netbird.yml"

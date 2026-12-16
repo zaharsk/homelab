@@ -105,6 +105,19 @@
     - netbird_final_status.rc == 0
     - "'Management: Connected' in netbird_final_status.stdout"
 
+- name: Get NetBird IPv4 address
+  ansible.builtin.command:
+    argv:
+      - netbird
+      - status
+      - --ipv4
+  register: netbird_ip_result
+  changed_when: false
+
+- name: Save NetBird IPv4 address
+  ansible.builtin.set_fact:
+    netbird_ip: "{{ netbird_ip_result.stdout | trim }}"
+
 - name: Display NetBird status
   ansible.builtin.debug:
     var: netbird_final_status.stdout_lines
