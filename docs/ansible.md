@@ -45,8 +45,7 @@ ansible-playbook \
 ansible-playbook \
     -i ansible/inventory/public.py \
     -i ansible/inventory/hotel.yml \
-    ansible/playbooks/common/netbird.yml \
-    --ask-vault-pass
+    ansible/playbooks/common/netbird.yml
 ```
 
 [Main](../README.md)

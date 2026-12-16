@@ -1,10 +1,21 @@
 ---
-- name: Retrieve SSH private key from OCI Vault
+- name: Retrieve required secrets from OCI Vault
   hosts: localhost
   connection: local
   gather_facts: false
+
+  vars:
+    load_vault_secrets_auth_type: security_token
+    load_vault_secrets_config_profile_name: ZULU
+    load_vault_secrets_items:
+      - name: netbird_setup_key
+        secret_id: "{{ oci_netbird_setup_key_secret_id }}"
+
+      - name: ubuntu_ssh_private_key
+        secret_id: "{{ oci_ubuntu_ssh_key_secret_id }}"
+
   roles:
-    - receive_ssh_key
+    - load_vault_secrets
 
 - name: Configure NetBird
   hosts: netbird
@@ -15,6 +26,7 @@
   vars:
     ansible_port: "{{ homelab_ssh_port }}"
     ansible_private_key: "{{ hostvars['localhost']['ubuntu_ssh_private_key'] }}"
+    netbird_setup_key: "{{ hostvars['localhost']['netbird_setup_key'] }}"
 
   roles:
     - netbird

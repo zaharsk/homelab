@@ -1,3 +1,2 @@
 ---
 homelab_ssh_port: 2528
-oci_ubuntu_ssh_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyakes63ijngmfibtbeggqmvn36r24kopal64hndqdpygkq
