@@ -442,3 +442,29 @@ module "zulu_vault" {
     local.account_tags.zulu
   )
 }
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### HashiCorp Vault Auto Unseal
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+module "delta_vault_autounseal" {
+  source = "./modules/oci_vault_autounseal"
+
+  providers = {
+    oci = oci.delta
+  }
+
+  tenancy_ocid = local.delta_tenancy_ocid
+
+  instance_ocid = module.delta_compute["alpha"].id
+
+  key_compartment_id = module.delta_compartment.id
+  key_id             = module.delta_vault.key_id
+
+  name = "homelab-vault-autounseal"
+
+  freeform_tags = merge(
+    local.common_tags,
+    local.account_tags.delta
+  )
+}

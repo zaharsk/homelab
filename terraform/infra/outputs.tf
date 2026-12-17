@@ -161,3 +161,18 @@ output "zulu_vault" {
     secrets             = module.zulu_vault.secrets
   }
 }
+
+
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+### HashiCorp Vault Auto Unseal
+### === ### === ### === ### === ### === ### === ### === ### === ### === ### === ###
+
+output "vault_autounseal_config" {
+  description = "OCI KMS configuration for HashiCorp Vault."
+
+  value = {
+    key_id              = module.delta_vault.key_id
+    crypto_endpoint     = module.delta_vault.crypto_endpoint
+    management_endpoint = module.delta_vault.management_endpoint
+  }
+}
