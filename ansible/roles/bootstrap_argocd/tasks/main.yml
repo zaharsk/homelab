@@ -1,0 +1,222 @@
+---
+- name: Validate Argo CD bootstrap configuration
+  ansible.builtin.assert:
+    that:
+      - bootstrap_argocd_repository_url | length > 0
+      - bootstrap_argocd_repository_secret_name | length > 0
+      - bootstrap_argocd_repository_namespace | length > 0
+      - bootstrap_argocd_repository_ssh_private_key | length > 0
+      - bootstrap_argocd_cloudflare_api_token | length > 0
+      - bootstrap_argocd_root_application_manifest is file
+    fail_msg: "Required Argo CD bootstrap configuration is missing."
+  no_log: true
+
+# -------------------------------------------------------------------
+# Git repository Secret
+# -------------------------------------------------------------------
+
+- name: Get existing Git repository Secret
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - secret
+      - "{{ bootstrap_argocd_repository_secret_name }}"
+      - --namespace
+      - "{{ bootstrap_argocd_repository_namespace }}"
+      - -o
+      - json
+  register: bootstrap_argocd_repository_secret_current
+  changed_when: false
+  failed_when: bootstrap_argocd_repository_secret_current.rc not in [0, 1]
+  no_log: true
+
+- name: Apply Git repository Secret
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - apply
+      - --server-side
+      - --force-conflicts
+      - -f
+      - "-"
+    stdin: |
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: {{ bootstrap_argocd_repository_secret_name }}
+        namespace: {{ bootstrap_argocd_repository_namespace }}
+        labels:
+          argocd.argoproj.io/secret-type: repository
+      type: Opaque
+      data:
+        type: {{ 'git' | b64encode }}
+        url: {{ bootstrap_argocd_repository_url | b64encode }}
+        sshPrivateKey: {{ bootstrap_argocd_repository_ssh_private_key | b64encode }}
+  register: bootstrap_argocd_repository_secret_apply
+  changed_when: true
+  when: >-
+    bootstrap_argocd_repository_secret_current.rc != 0 or
+    (
+      (bootstrap_argocd_repository_secret_current.stdout | from_json).data | default({})
+    ).get('type', '') != ('git' | b64encode) or
+    (
+      (bootstrap_argocd_repository_secret_current.stdout | from_json).data | default({})
+    ).get('url', '') != (bootstrap_argocd_repository_url | b64encode) or
+    (
+      (bootstrap_argocd_repository_secret_current.stdout | from_json).data | default({})
+    ).get('sshPrivateKey', '') != (bootstrap_argocd_repository_ssh_private_key | b64encode) or
+    (
+      (bootstrap_argocd_repository_secret_current.stdout | from_json).metadata.labels | default({})
+    ).get('argocd.argoproj.io/secret-type', '') != 'repository'
+  no_log: true
+
+# -------------------------------------------------------------------
+# Cloudflare Secret
+# -------------------------------------------------------------------
+
+- name: Get existing Cloudflare Secret
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - secret
+      - "{{ bootstrap_argocd_cloudflare_secret_name }}"
+      - --namespace
+      - "{{ bootstrap_argocd_cloudflare_secret_namespace }}"
+      - -o
+      - json
+  register: bootstrap_argocd_cloudflare_secret_current
+  changed_when: false
+  failed_when: bootstrap_argocd_cloudflare_secret_current.rc not in [0, 1]
+  no_log: true
+
+- name: Apply Cloudflare Secret
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - apply
+      - --server-side
+      - --force-conflicts
+      - -f
+      - "-"
+    stdin: |
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: {{ bootstrap_argocd_cloudflare_secret_name }}
+        namespace: {{ bootstrap_argocd_cloudflare_secret_namespace }}
+      type: Opaque
+      data:
+        token: {{ bootstrap_argocd_cloudflare_api_token | b64encode }}
+  register: bootstrap_argocd_cloudflare_secret_apply
+  changed_when: true
+  when: >-
+    bootstrap_argocd_cloudflare_secret_current.rc != 0 or
+    (
+      (bootstrap_argocd_cloudflare_secret_current.stdout | from_json).data | default({})
+    ).get('token', '') != (bootstrap_argocd_cloudflare_api_token | b64encode)
+  no_log: true
+
+# -------------------------------------------------------------------
+# Root Application
+# -------------------------------------------------------------------
+
+- name: Get existing Root Application
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - application
+      - "{{ bootstrap_argocd_root_application_name }}"
+      - --namespace
+      - "{{ bootstrap_argocd_repository_namespace }}"
+      - -o
+      - json
+  register: bootstrap_argocd_root_application_current
+  changed_when: false
+  failed_when: bootstrap_argocd_root_application_current.rc not in [0, 1]
+
+- name: Apply Root Application
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - apply
+      - -f
+      - "-"
+    stdin: "{{ lookup('ansible.builtin.file', bootstrap_argocd_root_application_manifest) }}"
+  register: bootstrap_argocd_root_application_apply
+  changed_when: >-
+    'created' in bootstrap_argocd_root_application_apply.stdout or
+    'configured' in bootstrap_argocd_root_application_apply.stdout
+  when: bootstrap_argocd_root_application_current.rc != 0
+
+# -------------------------------------------------------------------
+# Wait for GitOps reconciliation
+# -------------------------------------------------------------------
+
+- name: Wait for Root Application synchronization
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - application
+      - "{{ bootstrap_argocd_root_application_name }}"
+      - --namespace
+      - "{{ bootstrap_argocd_repository_namespace }}"
+      - -o
+      - jsonpath={.status.sync.status}
+  register: bootstrap_argocd_root_sync
+  changed_when: false
+  retries: "{{ bootstrap_argocd_sync_timeout // 10 }}"
+  delay: 10
+  until: bootstrap_argocd_root_sync.stdout | trim == 'Synced'
+
+- name: Wait for Traefik Application creation
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - application
+      - traefik
+      - --namespace
+      - "{{ bootstrap_argocd_repository_namespace }}"
+  register: bootstrap_argocd_traefik_application
+  changed_when: false
+  retries: "{{ bootstrap_argocd_sync_timeout // 10 }}"
+  delay: 10
+  until: bootstrap_argocd_traefik_application.rc == 0
+
+- name: Wait for Traefik Application synchronization
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - application
+      - traefik
+      - --namespace
+      - "{{ bootstrap_argocd_repository_namespace }}"
+      - -o
+      - jsonpath={.status.sync.status}
+  register: bootstrap_argocd_traefik_sync
+  changed_when: false
+  retries: "{{ bootstrap_argocd_sync_timeout // 10 }}"
+  delay: 10
+  until: bootstrap_argocd_traefik_sync.stdout | trim == 'Synced'
+
+- name: Display Argo CD bootstrap result
+  ansible.builtin.debug:
+    msg:
+      - "Argo CD bootstrap completed."
+      - "Root Application: {{ bootstrap_argocd_root_application_name }}"
+      - "Root sync: {{ bootstrap_argocd_root_sync.stdout | trim }}"
+      - "Traefik sync: {{ bootstrap_argocd_traefik_sync.stdout | trim }}"

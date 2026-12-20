@@ -5,5 +5,12 @@ argocd_namespace: "argocd"
 argocd_manifest_url: "https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml"
 argocd_manifest_path: "/tmp/argocd-install-{{ argocd_version }}.yaml"
 
-argocd_install_timeout: 600
+argocd_install_timeout: 300
+
+argocd_subdomain: "argocd"
+argocd_certificate_domain: "unco.games"
+argocd_acme_email: "zaharsk@gmail.com"
+
+traefik_acme_resolver: "cloudflare"
+
 k3s_binary: "/usr/local/bin/k3s"

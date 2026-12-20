@@ -167,6 +167,7 @@ locals {
           "k3s_cluster",
           "k3s_server",
           "netbird",
+          "netbird_no_firewall",
           "oci"
         ]
       }

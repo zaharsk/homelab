@@ -13,15 +13,19 @@ all:
           ansible_user: ubuntu
           api_endpoint: '{{ hostvars[groups[server_group][0]][''ansible_host''] |
             default(groups[server_group][0]) }}'
+          argocd_acme_email: zaharsk@gmail.com
+          argocd_certificate_domain: unco.games
           argocd_install_timeout: 600
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
           argocd_namespace: argocd
+          argocd_subdomain: argocd
           argocd_version: v3.6.4
           homelab_ssh_port: 2528
           k3s_binary: /usr/local/bin/k3s
           k3s_version: v1.37.3+k3s1
+          oci_cloudflare_api_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicya4g5vr2r74zdbubj4uzng7dmagunyvobwlv24jtd3whaa
           oci_instance_id: ocid1.instance.oc1.eu-frankfurt-1.antheljtis6jgkichlcdq6tggw4jys3rsp3xfc7x4zztu2hg7elicpqqrizq
           oci_k3s_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyajjxgammsi7fakis3fvjpen36v7hgxu73hpmzyivkmvkq
           oci_netbird_setup_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaawtarsem4qkpavedjdr2slzm3kv64uwynzf7mfppajiq
@@ -37,6 +41,7 @@ all:
 
             '
           server_group: k3s_server
+          traefik_acme_resolver: cloudflare
         oscar-delta-bravo: &id002
           agent_config_yaml: 'node-ip: "{{ ansible_host }}"
 
@@ -48,15 +53,19 @@ all:
           ansible_user: ubuntu
           api_endpoint: '{{ hostvars[groups[server_group][0]][''ansible_host''] |
             default(groups[server_group][0]) }}'
+          argocd_acme_email: zaharsk@gmail.com
+          argocd_certificate_domain: unco.games
           argocd_install_timeout: 600
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
           argocd_namespace: argocd
+          argocd_subdomain: argocd
           argocd_version: v3.6.4
           homelab_ssh_port: 2528
           k3s_binary: /usr/local/bin/k3s
           k3s_version: v1.37.3+k3s1
+          oci_cloudflare_api_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicya4g5vr2r74zdbubj4uzng7dmagunyvobwlv24jtd3whaa
           oci_instance_id: ocid1.instance.oc1.eu-frankfurt-1.antheljtis6jgkic4xq5hrmmu2njwak2bbdkxhuoopxhiswnkcdvifonoana
           oci_k3s_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyajjxgammsi7fakis3fvjpen36v7hgxu73hpmzyivkmvkq
           oci_netbird_setup_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaawtarsem4qkpavedjdr2slzm3kv64uwynzf7mfppajiq
@@ -72,6 +81,7 @@ all:
 
             '
           server_group: k3s_server
+          traefik_acme_resolver: cloudflare
     zulu:
       hosts:
         oscar-zulu-alpha: &id003
@@ -85,15 +95,19 @@ all:
           ansible_user: ubuntu
           api_endpoint: '{{ hostvars[groups[server_group][0]][''ansible_host''] |
             default(groups[server_group][0]) }}'
+          argocd_acme_email: zaharsk@gmail.com
+          argocd_certificate_domain: unco.games
           argocd_install_timeout: 600
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
           argocd_namespace: argocd
+          argocd_subdomain: argocd
           argocd_version: v3.6.4
           homelab_ssh_port: 2528
           k3s_binary: /usr/local/bin/k3s
           k3s_version: v1.37.3+k3s1
+          oci_cloudflare_api_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicya4g5vr2r74zdbubj4uzng7dmagunyvobwlv24jtd3whaa
           oci_instance_id: ocid1.instance.oc1.eu-amsterdam-1.anqw2ljrztdsicycpjyn3wjsgifd6zrjnmduehjyiiuhhaxj4kdf3bd7r4gq
           oci_k3s_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyajjxgammsi7fakis3fvjpen36v7hgxu73hpmzyivkmvkq
           oci_netbird_setup_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaawtarsem4qkpavedjdr2slzm3kv64uwynzf7mfppajiq
@@ -109,6 +123,7 @@ all:
 
             '
           server_group: k3s_server
+          traefik_acme_resolver: cloudflare
         oscar-zulu-bravo: &id004
           agent_config_yaml: 'node-ip: "{{ ansible_host }}"
 
@@ -120,15 +135,19 @@ all:
           ansible_user: ubuntu
           api_endpoint: '{{ hostvars[groups[server_group][0]][''ansible_host''] |
             default(groups[server_group][0]) }}'
+          argocd_acme_email: zaharsk@gmail.com
+          argocd_certificate_domain: unco.games
           argocd_install_timeout: 600
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
           argocd_namespace: argocd
+          argocd_subdomain: argocd
           argocd_version: v3.6.4
           homelab_ssh_port: 2528
           k3s_binary: /usr/local/bin/k3s
           k3s_version: v1.37.3+k3s1
+          oci_cloudflare_api_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicya4g5vr2r74zdbubj4uzng7dmagunyvobwlv24jtd3whaa
           oci_instance_id: ocid1.instance.oc1.eu-amsterdam-1.anqw2ljrztdsicyci2gg34egzdcj664pyhmoddgbaqepxjmelawmlu5vgitq
           oci_k3s_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyajjxgammsi7fakis3fvjpen36v7hgxu73hpmzyivkmvkq
           oci_netbird_setup_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaawtarsem4qkpavedjdr2slzm3kv64uwynzf7mfppajiq
@@ -144,6 +163,7 @@ all:
 
             '
           server_group: k3s_server
+          traefik_acme_resolver: cloudflare
     docker:
       hosts:
         oscar-delta-alpha: *id001
@@ -164,15 +184,19 @@ all:
           ansible_user: ubuntu
           api_endpoint: '{{ hostvars[groups[server_group][0]][''ansible_host''] |
             default(groups[server_group][0]) }}'
+          argocd_acme_email: zaharsk@gmail.com
+          argocd_certificate_domain: unco.games
           argocd_install_timeout: 600
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
           argocd_namespace: argocd
+          argocd_subdomain: argocd
           argocd_version: v3.6.4
           homelab_ssh_port: 2528
           k3s_binary: /usr/local/bin/k3s
           k3s_version: v1.37.3+k3s1
+          oci_cloudflare_api_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicya4g5vr2r74zdbubj4uzng7dmagunyvobwlv24jtd3whaa
           oci_k3s_token_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyajjxgammsi7fakis3fvjpen36v7hgxu73hpmzyivkmvkq
           oci_netbird_setup_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaawtarsem4qkpavedjdr2slzm3kv64uwynzf7mfppajiq
           oci_ubuntu_ssh_key_secret_id: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyakes63ijngmfibtbeggqmvn36r24kopal64hndqdpygkq
@@ -184,6 +208,7 @@ all:
 
             '
           server_group: k3s_server
+          traefik_acme_resolver: cloudflare
     oci:
       hosts:
         oscar-delta-alpha: *id001
@@ -205,6 +230,9 @@ all:
       hosts:
         oscar-zulu-alpha: *id003
     k3s_server:
+      hosts:
+        oscar-zulu-alpha: *id003
+    netbird_no_firewall:
       hosts:
         oscar-zulu-alpha: *id003
     hotel:

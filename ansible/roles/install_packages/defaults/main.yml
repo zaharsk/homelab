@@ -24,13 +24,14 @@ install_packages_list:
 
   # Network utilities
   # - ca-certificates
+  - conntrack
   # - dnsutils
-  # - iputils-ping
+  - iputils-ping
   # - iproute2
   # - net-tools
   # - traceroute
-  # - tcpdump
-  # - netcat-openbsd
+  - tcpdump
+  - netcat-openbsd
   # - openssh-client
 
   # Development tools

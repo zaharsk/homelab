@@ -53,7 +53,7 @@
   delay: "{{ netbird_status_delay }}"
   until: netbird_live_status.rc == 0
 
-- name: Check current NetBird connection
+- name: Check NetBird connection
   ansible.builtin.command:
     argv:
       - netbird
@@ -62,8 +62,7 @@
   changed_when: false
   failed_when: false
 
-- name: Authenticate and connect NetBird peer
-  when: "'Management: Connected' not in netbird_current_status.stdout"
+- name: Configure NetBird peer
   block:
     - name: Create temporary Setup Key file
       ansible.builtin.copy:
@@ -73,16 +72,29 @@
         group: root
         mode: "0600"
       no_log: true
+      when: "'Management: Connected' not in netbird_current_status.stdout"
 
-    - name: Connect peer to NetBird Cloud
+    - name: Apply NetBird configuration
       ansible.builtin.command:
-        argv:
-          - netbird
-          - up
-          - --setup-key-file
-          - "{{ netbird_setup_key_file }}"
-          - --hostname
-          - "{{ inventory_hostname }}"
+        argv: >-
+          {{
+            [
+              'netbird',
+              'up',
+              '--hostname',
+              inventory_hostname,
+              '--disable-firewall=' ~ (
+                ('netbird_no_firewall' in group_names)
+                | ternary('true', 'false')
+              )
+            ]
+            +
+            (
+              ['--setup-key-file', netbird_setup_key_file]
+              if 'Management: Connected' not in netbird_current_status.stdout
+              else []
+            )
+          }}
       changed_when: true
       no_log: true
 

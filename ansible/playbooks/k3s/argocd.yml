@@ -12,13 +12,13 @@
       - name: ubuntu_ssh_private_key
         secret_id: "{{ oci_ubuntu_ssh_key_secret_id }}"
 
-      - name: k3s_token
-        secret_id: "{{ oci_k3s_token_secret_id }}"
+      - name: cloudflare_api_token
+        secret_id: "{{ oci_cloudflare_api_token_secret_id }}"
 
   roles:
     - load_vault_secrets
 
-- name: Install Argo CD on k3s control plane
+- name: Install, configure and bootstrap Argo CD
   hosts: argocd
   become: true
   gather_facts: true
@@ -27,99 +27,10 @@
     ansible_port: "{{ homelab_ssh_port }}"
     ansible_private_key: "{{ hostvars['localhost']['ubuntu_ssh_private_key'] }}"
 
-  tasks:
-    - name: Ensure k3s is running
-      ansible.builtin.systemd_service:
-        name: k3s
-        state: started
-        enabled: true
+    bootstrap_argocd_repository_ssh_private_key: "{{ hostvars['localhost']['ubuntu_ssh_private_key'] }}"
+    bootstrap_argocd_cloudflare_api_token: "{{ hostvars['localhost']['cloudflare_api_token'] }}"
 
-    - name: Wait for Kubernetes API
-      ansible.builtin.command:
-        argv:
-          - "{{ k3s_binary }}"
-          - kubectl
-          - cluster-info
-      register: k3s_cluster_info
-      changed_when: false
-      retries: 5
-      delay: 10
-      until: k3s_cluster_info.rc == 0
-
-    - name: Create Argo CD namespace
-      ansible.builtin.command:
-        argv:
-          - "{{ k3s_binary }}"
-          - kubectl
-          - create
-          - namespace
-          - "{{ argocd_namespace }}"
-      register: argocd_namespace_result
-      changed_when: argocd_namespace_result.rc == 0
-      failed_when:
-        - argocd_namespace_result.rc != 0
-        - "'AlreadyExists' not in argocd_namespace_result.stderr"
-
-    - name: Download Argo CD manifest
-      ansible.builtin.get_url:
-        url: "{{ argocd_manifest_url }}"
-        dest: "{{ argocd_manifest_path }}"
-        mode: "0644"
-        validate_certs: true
-
-    - name: Install Argo CD
-      ansible.builtin.command:
-        argv:
-          - "{{ k3s_binary }}"
-          - kubectl
-          - apply
-          - --namespace
-          - "{{ argocd_namespace }}"
-          - --server-side
-          - --force-conflicts
-          - -f
-          - "{{ argocd_manifest_path }}"
-      register: argocd_install_result
-      changed_when: >-
-        'created' in argocd_install_result.stdout or
-        'configured' in argocd_install_result.stdout
-
-    - name: Wait for Argo CD pods
-      ansible.builtin.command:
-        argv:
-          - "{{ k3s_binary }}"
-          - kubectl
-          - wait
-          - --for=condition=Ready
-          - pods
-          - --all
-          - --namespace
-          - "{{ argocd_namespace }}"
-          - "--timeout={{ argocd_install_timeout }}s"
-      changed_when: false
-
-    - name: Display Argo CD pods
-      ansible.builtin.command:
-        argv:
-          - "{{ k3s_binary }}"
-          - kubectl
-          - get
-          - pods
-          - --namespace
-          - "{{ argocd_namespace }}"
-      register: argocd_pods
-      changed_when: false
-
-    - name: Display installation information
-      ansible.builtin.debug:
-        msg:
-          - "Argo CD installation completed."
-          - "Version: {{ argocd_version }}"
-          - "Namespace: {{ argocd_namespace }}"
-          - "Username: admin"
-          - "Initial password can be retrieved using:"
-          - "k3s kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d"
-
-    - name: Display pod status
-      ansible.builtin.debug:
-        var: argocd_pods.stdout_lines
+  roles:
+    - install_argocd
+    - configure_argocd
+    - bootstrap_argocd
