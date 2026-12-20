@@ -42,6 +42,21 @@
   changed_when: true
   notify: Restart Argo CD server
 
+- name: Get Argo CD server Service
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - service
+      - argocd-server
+      - --namespace
+      - "{{ configure_argocd_namespace }}"
+      - -o
+      - json
+  register: configure_argocd_service
+  changed_when: false
+
 - name: Configure Argo CD NodePort Service
   ansible.builtin.command:
     argv:
