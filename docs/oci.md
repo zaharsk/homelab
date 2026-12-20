@@ -2,7 +2,7 @@
 
 ## [01] Oracle Cloud Infrasructure
 
-## [01-01] Create session
+### [01-01] Create session
 
 ```bash
 oci session authenticate --region eu-frankfurt-1 --profile-name DELTA
@@ -12,7 +12,7 @@ oci session authenticate --region eu-frankfurt-1 --profile-name DELTA
 oci session authenticate --region eu-amsterdam-1 --profile-name ZULU
 ```
 
-## [01-02] Refresh session
+### [01-02] Refresh session
 
 ```bash
 oci session refresh --profile DELTA
@@ -22,7 +22,7 @@ oci session refresh --profile DELTA
 oci session refresh --profile ZULU
 ```
 
-## [01-03] Get root compartment ID
+### [01-03] Get root compartment ID
 
 ```bash
 oci iam compartment list --profile DELTA --auth security_token | jq -r '.data[0]."compartment-id"'
@@ -32,7 +32,7 @@ oci iam compartment list --profile DELTA --auth security_token | jq -r '.data[0]
 oci iam compartment list --profile ZULU --auth security_token | jq -r '.data[0]."compartment-id"'
 ```
 
-## [01-04] Create a bucket for Terraform state
+### [01-04] Create a bucket for Terraform state
 
 ```bash
 oci os bucket create \
@@ -45,7 +45,7 @@ oci os bucket create \
     --versioning Enabled
 ```
 
-## [01-05] Get bucket information
+### [01-05] Get bucket information
 
 ```bash
 oci os bucket get \
@@ -63,7 +63,7 @@ oci os bucket get --auth security_token \
     | jq
 ```
 
-## [01-06] Get bucket content
+### [01-06] Get bucket content
 
 ```bash
 oci os object list --auth security_token \

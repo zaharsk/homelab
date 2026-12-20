@@ -163,6 +163,7 @@ locals {
           "ssh"
         ]
         groups = [
+          "argocd",
           "k3s_cluster",
           "k3s_server",
           "netbird",
@@ -212,6 +213,7 @@ locals {
     ])
 
     zulu = toset([
+      "cloudflare-api-token",
       "k3s-cluster-token",
       "netbird_setup_key",
       "ubuntu-user-ssh-key"

@@ -83,4 +83,12 @@ ansible-playbook \
     ansible/playbooks/common/setup_docker.yml
 ```
 
+#### [03-02-08] Install ArgoCD
+
+```bash
+ansible-playbook \
+    -i ansible/inventory/netbird.yml \
+    ansible/playbooks/k3s/argocd.yml
+```
+
 [Main](../README.md)
