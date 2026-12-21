@@ -1,0 +1,93 @@
+---
+# -------------------------------------------------------------------
+# Argo CD resource exclusions
+# -------------------------------------------------------------------
+
+- name: Get Argo CD resource exclusions
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - get
+      - configmap
+      - argocd-cm
+      - --namespace
+      - "{{ configure_argocd_namespace }}"
+      - -o
+      - json
+  register: configure_argocd_resource_exclusions_current
+  changed_when: false
+
+- name: Validate Argo CD resource exclusions
+  ansible.builtin.assert:
+    that:
+      - >-
+        'resource.exclusions' in
+        (
+          configure_argocd_resource_exclusions_current.stdout
+          | from_json
+        ).data
+    fail_msg: >-
+      Argo CD ConfigMap does not contain resource.exclusions.
+
+- name: Parse current Argo CD resource exclusions
+  ansible.builtin.set_fact:
+    configure_argocd_resource_exclusions_parsed: >-
+      {{
+        (
+          configure_argocd_resource_exclusions_current.stdout
+          | from_json
+        ).data['resource.exclusions']
+        | from_yaml
+      }}
+
+- name: Initialize desired Argo CD resource exclusions
+  ansible.builtin.set_fact:
+    configure_argocd_resource_exclusions_desired: []
+
+- name: Preserve unrelated Argo CD resource exclusions
+  ansible.builtin.set_fact:
+    configure_argocd_resource_exclusions_desired: >-
+      {{
+        configure_argocd_resource_exclusions_desired
+        + [item]
+      }}
+  loop: "{{ configure_argocd_resource_exclusions_parsed }}"
+  when: >-
+    not (
+      ('' in (item.apiGroups | default([])))
+      and
+      ('discovery.k8s.io' in (item.apiGroups | default([])))
+      and
+      ('Endpoints' in (item.kinds | default([])))
+      and
+      ('EndpointSlice' in (item.kinds | default([])))
+    )
+
+- name: Update Argo CD resource exclusions
+  ansible.builtin.command:
+    argv:
+      - "{{ k3s_binary }}"
+      - kubectl
+      - patch
+      - configmap
+      - argocd-cm
+      - --namespace
+      - "{{ configure_argocd_namespace }}"
+      - --type=merge
+      - --patch
+      - >-
+        {{
+          {
+            'data': {
+              'resource.exclusions':
+                configure_argocd_resource_exclusions_desired
+                | to_nice_yaml(indent=2)
+            }
+          } | to_json
+        }}
+  when: >-
+    configure_argocd_resource_exclusions_parsed
+    !=
+    configure_argocd_resource_exclusions_desired
+  changed_when: true

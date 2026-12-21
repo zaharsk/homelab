@@ -7,6 +7,9 @@
       - configure_argocd_nodeport | int > 0
     fail_msg: "Required Argo CD configuration is missing."
 
+- name: Configure Argo CD resource exclusions
+  ansible.builtin.include_tasks: resource_exclusions.yml
+
 - name: Get Argo CD server parameters
   ansible.builtin.command:
     argv:
