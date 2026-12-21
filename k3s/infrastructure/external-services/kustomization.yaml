@@ -4,5 +4,6 @@ kind: Kustomization
 
 resources:
   - middleware.yaml
-  - vault.yaml
+  - arcane.yaml
   - technitium.yaml
+  - vault.yaml
