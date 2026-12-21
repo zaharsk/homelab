@@ -26,9 +26,13 @@ spec:
             name: cloudflare-api-token
             key: token
 
+    nodeSelector:
+      homelab.unco.games/group-traefik: "true"
+
     persistence:
       enabled: true
       name: data
+      existingClaim: traefik-data
       accessMode: ReadWriteOnce
       size: 128Mi
       path: /data

@@ -5,6 +5,7 @@ all:
       hosts:
         hotel-zulu-alpha:
           ansible_host: 192.168.0.101
+          # ansible_host: 100.76.238.176
           ansible_user: ubuntu
     netbird:
       hosts:

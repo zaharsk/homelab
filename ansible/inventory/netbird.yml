@@ -15,7 +15,7 @@ all:
             default(groups[server_group][0]) }}'
           argocd_acme_email: zaharsk@gmail.com
           argocd_certificate_domain: unco.games
-          argocd_install_timeout: 600
+          argocd_install_timeout: 300
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
@@ -55,7 +55,7 @@ all:
             default(groups[server_group][0]) }}'
           argocd_acme_email: zaharsk@gmail.com
           argocd_certificate_domain: unco.games
-          argocd_install_timeout: 600
+          argocd_install_timeout: 300
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
@@ -97,7 +97,7 @@ all:
             default(groups[server_group][0]) }}'
           argocd_acme_email: zaharsk@gmail.com
           argocd_certificate_domain: unco.games
-          argocd_install_timeout: 600
+          argocd_install_timeout: 300
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
@@ -137,7 +137,7 @@ all:
             default(groups[server_group][0]) }}'
           argocd_acme_email: zaharsk@gmail.com
           argocd_certificate_domain: unco.games
-          argocd_install_timeout: 600
+          argocd_install_timeout: 300
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
@@ -186,7 +186,7 @@ all:
             default(groups[server_group][0]) }}'
           argocd_acme_email: zaharsk@gmail.com
           argocd_certificate_domain: unco.games
-          argocd_install_timeout: 600
+          argocd_install_timeout: 300
           argocd_manifest_path: /tmp/argocd-install-{{ argocd_version }}.yaml
           argocd_manifest_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{
             argocd_version }}/manifests/install.yaml
@@ -233,6 +233,9 @@ all:
       hosts:
         oscar-zulu-alpha: *id003
     netbird_no_firewall:
+      hosts:
+        oscar-zulu-alpha: *id003
+    traefik:
       hosts:
         oscar-zulu-alpha: *id003
     hotel:
