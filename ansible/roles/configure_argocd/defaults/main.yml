@@ -1,4 +1,0 @@
----
-configure_argocd_namespace: argocd
-configure_argocd_install_timeout: 300
-configure_argocd_nodeport: 30080
