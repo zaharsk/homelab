@@ -1,6 +1,5 @@
 provider "vault" {
-  address = "https://vault.unco.games"
-  token   = ""
+  address = var.vault_address
 }
 
 provider "random" {

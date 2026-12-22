@@ -25,7 +25,7 @@ install_packages_list:
   # Network utilities
   # - ca-certificates
   - conntrack
-  # - dnsutils
+  - dnsutils
   - iputils-ping
   # - iproute2
   # - net-tools

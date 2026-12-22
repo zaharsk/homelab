@@ -1,8 +1,8 @@
 [Main](../README.md)
 
-## 02 Hashicorp Terraform
+## [02] Hashicorp Terraform
 
-### 02-01 Backend
+### [02-01] Backend
 
 ```
 terraform/infra/backend.tf
@@ -23,5 +23,38 @@ terraform {
 ```
 
 See [01 OCI](./oci.md) documentation
+
+### [02-02] Vault
+
+#### [02-02-01] Get OCI ZULU Homelab Compartment ID
+
+```bash
+oci iam compartment list --auth security_token \
+    --profile ZULU \
+    | jq -r '.data[] | [."name", ."id"] | @tsv'
+```
+
+#### [02-02-02] Get all OCI ZULU Vault secrets
+
+```bash
+oci vault secret list --auth security_token --all \
+    --profile ZULU \
+    --compartment-id %HOMELAB_COMPARTMENT_ID% \
+    | jq -r '.data[] | [."secret-name", ."id"] | @tsv'
+```
+
+#### [02-02-03] Export Hashicorp Vault token
+
+```bash
+export VAULT_TOKEN="$(
+  oci secrets secret-bundle get \
+    --profile ZULU \
+    --auth security_token \
+    --secret-id %VAULT_ROOT_TOKEN_SECRET_ID% \
+ --query 'data."secret-bundle-content".content' \
+ --raw-output \
+ | base64 -d
+)"
+```
 
 [Main](../README.md)

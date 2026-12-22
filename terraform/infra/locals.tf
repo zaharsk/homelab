@@ -218,7 +218,8 @@ locals {
       "cloudflare-api-token",
       "k3s-cluster-token",
       "netbird_setup_key",
-      "ubuntu-user-ssh-key"
+      "ubuntu-user-ssh-key",
+      "vault-root-token"
     ])
   }
 }
