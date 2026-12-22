@@ -15,6 +15,9 @@ services:
     networks:
       - proxy
 
+    dns:
+      - 172.18.0.53
+
     env_file:
       - arcane.env
 

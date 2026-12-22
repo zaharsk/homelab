@@ -12,6 +12,9 @@ services:
     networks:
       - proxy
 
+    dns:
+      - 172.18.0.53
+
     environment:
       PUID: 1000
       PGID: 1000
