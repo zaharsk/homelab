@@ -17,3 +17,9 @@ git config --global merge.ff only
 git config --global init.defaultBranch main
 
 git config core.hooksPath .githooks
+
+################################################################################
+####################      OCI CLI         ######################################
+################################################################################
+
+bash -c "$(curl -L https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh)" -- --accept-all-defaults
