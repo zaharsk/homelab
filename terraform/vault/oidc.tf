@@ -69,6 +69,36 @@ output "oidc_arcane" {
 }
 
 ###############################################################################
+### ArgoCD
+###############################################################################
+resource "vault_identity_oidc_assignment" "argocd" {
+  name = "argocd-assignment"
+  group_ids = [
+    vault_identity_group.list["argocd-admins"].id
+  ]
+}
+
+resource "vault_identity_oidc_client" "argocd" {
+  name = "argocd"
+  key  = vault_identity_oidc_key.main.name
+  assignments = [
+    vault_identity_oidc_assignment.argocd.name
+  ]
+
+  redirect_uris = [
+    "https://argocd.unco.games/auth/callback"
+  ]
+}
+
+output "oidc_argocd" {
+  value = {
+    client_id     = vault_identity_oidc_client.argocd.client_id
+    client_secret = vault_identity_oidc_client.argocd.client_secret
+  }
+  sensitive = true
+}
+
+###############################################################################
 ### Forgejo
 ###############################################################################
 resource "vault_identity_oidc_assignment" "forgejo" {
@@ -138,8 +168,9 @@ resource "vault_identity_oidc_provider" "default" {
 
   allowed_client_ids = [
     vault_identity_oidc_client.arcane.client_id,
-    vault_identity_oidc_client.technitium.client_id,
+    vault_identity_oidc_client.argocd.client_id,
     vault_identity_oidc_client.forgejo.client_id,
+    vault_identity_oidc_client.technitium.client_id,
   ]
 
   scopes_supported = [

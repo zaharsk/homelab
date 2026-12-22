@@ -14,6 +14,24 @@ locals {
         "zakhar"
       ]
     },
+    "argocd-admins" : {
+      "policies" : [],
+      "members" : [
+        "zakhar"
+      ]
+    },
+    "argocd-developers" : {
+      "policies" : [],
+      "members" : [
+
+      ]
+    },
+    "argocd-readers" : {
+      "policies" : [],
+      "members" : [
+
+      ]
+    },
     "forgejo_admins" : {
       "policies" : [],
       "members" : [
