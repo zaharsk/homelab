@@ -1,0 +1,52 @@
+{
+  "name": "Homelab",
+
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.7.2": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "upgradePackages": true
+    }
+  },
+
+  "remoteEnv": {
+    "ANSIBLE_CONFIG": "${containerWorkspaceFolder}/ansible/ansible.cfg",
+    "GIT_PUBLIC_KEY": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFrI1bsCqb42p7wsr5TA9i+lD03nG1XaOQQpZ0DPtfU zaharsk@gmail.com",
+    "GIT_USER_NAME": "Zakhar Skorokhodov",
+    "GIT_USER_EMAIL": "zaharsk@gmail.com",
+    "PATH": "${containerEnv:PATH}:/home/vscode/bin:/home/vscode/lib/oracle-cli/bin"
+  },
+
+  "postCreateCommand": ".devcontainer/post-create-command.sh",
+
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "chat.disableAIFeatures": true,
+        "telemetry.telemetryLevel": "off",
+        "workbench.startupEditor": "none",
+
+        "git.alwaysSignOff": true,
+        "git.autofetch": true,
+        "git.confirmSync": false,
+
+        "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono",
+        "terminal.integrated.initialHint": false,
+
+        "editor.fontFamily": "JetBrainsMono Nerd Font Propo",
+        "editor.fontSize": 12,
+        "editor.fontLigatures": true,
+
+        "editor.formatOnSave": true,
+        "editor.formatOnPaste": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+      },
+
+      "extensions": ["esbenp.prettier-vscode"]
+    }
+  }
+}
