@@ -10,7 +10,8 @@
       "installOhMyZsh": true,
       "installOhMyZshConfig": true,
       "upgradePackages": true
-    }
+    },
+    "ghcr.io/devcontainers/features/terraform:1.5.1": {}
   },
 
   "remoteEnv": {
@@ -43,7 +44,15 @@
 
         "editor.formatOnSave": true,
         "editor.formatOnPaste": true,
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform"
+        },
+
+        "[terraform-vars]": {
+          "editor.defaultFormatter": "hashicorp.terraform"
+        }
       },
 
       "extensions": ["esbenp.prettier-vscode"]
