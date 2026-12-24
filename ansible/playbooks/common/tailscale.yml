@@ -1,0 +1,90 @@
+---
+- name: Configure Tailscale
+  hosts: tailscale
+  gather_facts: true
+  become: true
+
+  vars_prompt:
+    - name: ansible_user
+      prompt: SSH username
+      private: false
+
+    - name: ansible_private_key_file
+      prompt: SSH private key file path
+      private: false
+
+    - name: tailscale_auth_key
+      prompt: Tailscale authentication key
+      private: true
+
+  tasks:
+    - name: Validate Ubuntu distribution
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == "Ubuntu"
+        fail_msg: "Tailscale playbook supports Ubuntu only."
+
+    - name: Create APT keyrings directory
+      ansible.builtin.file:
+        path: /usr/share/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Download Tailscale GPG key
+      ansible.builtin.get_url:
+        url: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+        dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+        mode: "0644"
+
+    - name: Configure Tailscale APT repository
+      ansible.builtin.get_url:
+        url: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_facts['distribution_release'] }}.tailscale-keyring.list"
+        dest: /etc/apt/sources.list.d/tailscale.list
+        mode: "0644"
+
+    - name: Update APT cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install Tailscale
+      ansible.builtin.apt:
+        name: tailscale
+        state: present
+
+    - name: Enable and start Tailscale service
+      ansible.builtin.systemd_service:
+        name: tailscaled
+        state: started
+        enabled: true
+
+    - name: Check Tailscale connection
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - status
+      register: tailscale_status
+      changed_when: false
+      failed_when: false
+
+    - name: Authenticate with Tailscale
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - up
+          - --auth-key
+          - "{{ tailscale_auth_key }}"
+      when: tailscale_status.rc != 0
+      no_log: true
+      changed_when: true
+
+    - name: Verify Tailscale connection
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - status
+      register: tailscale_final_status
+      changed_when: false
+
+    - name: Display Tailscale status
+      ansible.builtin.debug:
+        var: tailscale_final_status.stdout_lines

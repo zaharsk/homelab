@@ -258,9 +258,27 @@ locals {
       ]
 
       groups = [
-        "k3s_cluster",
-        "k3s_server",
-        "oci"
+        local.groups.k3s_cluster,
+        local.groups.k3s_server,
+        local.groups.oci,
+        local.groups.tailscale,
+      ]
+    }
+
+    bravo = {
+      type                    = "A1"
+      ocpus                   = 1
+      memory_in_gbs           = 4
+      boot_volume_size_in_gbs = 50
+
+      nsgs = [
+        "ssh"
+      ]
+
+      groups = [
+        local.groups.docker,
+        local.groups.oci,
+        local.groups.tailscale,
       ]
     }
   }

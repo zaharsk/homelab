@@ -11,7 +11,8 @@
       "installOhMyZshConfig": true,
       "upgradePackages": true
     },
-    "ghcr.io/devcontainers/features/terraform:1.5.1": {}
+    "ghcr.io/devcontainers/features/terraform:1.5.1": {},
+    "ghcr.io/sliekens/devcontainer-features/ansible-core:1": {}
   },
 
   "remoteEnv": {

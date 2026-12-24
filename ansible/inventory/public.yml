@@ -1,0 +1,58 @@
+"all":
+  "children":
+    "docker":
+      "hosts":
+        "oscar-delta-bravo":
+          "ansible_host": "92.6.87.203"
+    "k3s_agent":
+      "hosts":
+        "hotel-zulu-alpha":
+          "ansible_host": "192.168.0.101"
+        "hotel-zulu-bravo":
+          "ansible_host": "192.168.0.102"
+        "oscar-zulu-alpha":
+          "ansible_host": "51.170.184.42"
+        "oscar-zulu-bravo":
+          "ansible_host": "92.5.234.156"
+    "k3s_cluster":
+      "hosts":
+        "hotel-zulu-alpha":
+          "ansible_host": "192.168.0.101"
+        "hotel-zulu-bravo":
+          "ansible_host": "192.168.0.102"
+        "oscar-delta-alpha":
+          "ansible_host": "92.5.162.139"
+        "oscar-zulu-alpha":
+          "ansible_host": "51.170.184.42"
+        "oscar-zulu-bravo":
+          "ansible_host": "92.5.234.156"
+    "k3s_server":
+      "hosts":
+        "oscar-delta-alpha":
+          "ansible_host": "92.5.162.139"
+    "oci":
+      "hosts":
+        "oscar-delta-alpha":
+          "ansible_host": "92.5.162.139"
+        "oscar-delta-bravo":
+          "ansible_host": "92.6.87.203"
+        "oscar-zulu-alpha":
+          "ansible_host": "51.170.184.42"
+        "oscar-zulu-bravo":
+          "ansible_host": "92.5.234.156"
+    "tailscale":
+      "hosts":
+        "hotel-zulu-alpha":
+          "ansible_host": "192.168.0.101"
+        "hotel-zulu-bravo":
+          "ansible_host": "192.168.0.102"
+        "oscar-delta-alpha":
+          "ansible_host": "92.5.162.139"
+        "oscar-delta-bravo":
+          "ansible_host": "92.6.87.203"
+        "oscar-zulu-alpha":
+          "ansible_host": "51.170.184.42"
+        "oscar-zulu-bravo":
+          "ansible_host": "92.5.234.156"
+  "vars":
+    "ansible_user": "ubuntu"
