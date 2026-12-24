@@ -1,5 +1,6 @@
 locals {
   zulu_vault_secrets = toset([
+    "tailscale-auth-key",
     "ubuntu-authorized-key"
   ])
 }

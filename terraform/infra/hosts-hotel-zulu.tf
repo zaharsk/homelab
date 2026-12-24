@@ -3,6 +3,7 @@ locals {
     alpha = {
       display_name = "hotel-zulu-alpha"
       initial_ip   = "192.168.0.101"
+      # initial_ip   = "100.118.134.15"
       groups = [
         local.groups.k3s_agent,
         local.groups.k3s_cluster,
@@ -13,6 +14,7 @@ locals {
     bravo = {
       display_name = "hotel-zulu-bravo"
       initial_ip   = "192.168.0.102"
+      # initial_ip   = "100.104.110.10"
       groups = [
         local.groups.k3s_agent,
         local.groups.k3s_cluster,

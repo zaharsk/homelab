@@ -172,7 +172,7 @@ oci secrets secret-bundle get --auth security_token \
         | base64 --decode && echo
 ```
 
-### [01-12] Update secret
+### [01-12] Update secret from CLI
 
 ```bash
 SECRET_CONTENT="UPDATED_SECRET_CONTENT"
@@ -184,7 +184,17 @@ oci vault secret update-base64 --auth security_token \
   | jq '."data" | {"current-version-number" : ."current-version-number"}'
 ```
 
-### [01-13] Delete secret
+### [01-13] Update secret from file
+
+```bash
+oci vault secret update-base64 \
+  --auth security_token \
+  --profile ZULU \
+  --secret-id %SECRET_ID% \
+  --secret-content-content "$(base64 -w 0 path/to/file)"
+```
+
+### [01-14] Delete secret
 
 USE Terraform `terraform/infra/locals.tf`!
 

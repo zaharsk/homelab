@@ -1,0 +1,65 @@
+---
+- name: Retrieve secrets from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    oci_vault_secrets:
+      - ubuntu-authorized-key
+
+  roles:
+    - oci_vault
+
+- name: Retrieve Tailscale IP addresses
+  hosts: tailscale
+  gather_facts: false
+
+  vars:
+    ansible_port: "{{ ssh_port }}"
+    ansible_private_key: "{{ hostvars['localhost']['vault_secrets']['ubuntu-authorized-key'] }}"
+
+  tasks:
+    - name: Get Tailscale IPv4 address
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - ip
+          - -4
+      register: tailscale_ip
+      changed_when: false
+
+    - name: Store Tailscale IP
+      ansible.builtin.set_fact:
+        tailscale_inventory_ip: "{{ tailscale_ip.stdout | trim }}"
+
+- name: Generate Tailscale inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    source_inventory: "{{ playbook_dir }}/../../inventory/public.yml"
+    destination_inventory: "{{ playbook_dir }}/../../inventory/tailscale.yml"
+    generator_script: "{{ playbook_dir }}/../../../scripts/generate_tailscale_inventory.py"
+
+  tasks:
+    - name: Collect Tailscale IP addresses
+      ansible.builtin.set_fact:
+        tailscale_ips: >-
+          {{
+            tailscale_ips | default({}) | combine({
+              item: hostvars[item].tailscale_inventory_ip
+            })
+          }}
+      loop: "{{ groups['tailscale'] }}"
+
+    - name: Generate inventory with Tailscale addresses
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ generator_script }}"
+          - "{{ source_inventory }}"
+          - "{{ destination_inventory }}"
+        stdin: "{{ tailscale_ips | to_json }}"
+      changed_when: true

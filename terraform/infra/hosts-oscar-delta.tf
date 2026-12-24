@@ -254,7 +254,8 @@ locals {
       boot_volume_size_in_gbs = 50
 
       nsgs = [
-        "ssh"
+        "ssh",
+        "tailscale"
       ]
 
       groups = [
@@ -272,7 +273,8 @@ locals {
       boot_volume_size_in_gbs = 50
 
       nsgs = [
-        "ssh"
+        "ssh",
+        "tailscale"
       ]
 
       groups = [

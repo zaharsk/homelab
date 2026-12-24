@@ -12,7 +12,7 @@ from pathlib import Path
 
 INVENTORY_FILES = [
     "ansible/inventory/public.yml",
-    # "ansible/inventory/hotel.yml",
+    "ansible/inventory/tailscale.yml",
 ]
 
 SSH_PORTS = [22, 2528]

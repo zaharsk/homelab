@@ -137,6 +137,51 @@ locals {
         }
       ]
     }
+
+    # https://tailscale.com/docs/install/cloud/oracle-cloud#step-2-allow-udp-port-41641
+    tailscale = {
+      name = "Tailscale"
+
+      ingress_rules = [
+        # IPv4 HTTP
+        {
+          protocol    = local.nsg_protocol.udp
+          source_type = "CIDR_BLOCK"
+          source      = "0.0.0.0/0"
+
+          udp_options = {
+            min = 41641
+            max = 41641
+          }
+        },
+
+        # IPv6 HTTP
+        {
+          protocol    = local.nsg_protocol.udp
+          source_type = "CIDR_BLOCK"
+          source      = "::/0"
+
+          udp_options = {
+            min = 41641
+            max = 41641
+          }
+        }
+      ]
+
+      egress_rules = [
+        # IPv4 outbound
+        {
+          protocol    = local.nsg_protocol.all
+          destination = "0.0.0.0/0"
+        },
+
+        # IPv6 outbound
+        {
+          protocol    = local.nsg_protocol.all
+          destination = "::/0"
+        }
+      ]
+    }
   }
 
   delta_nsgs = local.nsgs
