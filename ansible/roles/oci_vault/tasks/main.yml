@@ -1,0 +1,45 @@
+---
+- name: Initialize secret storage
+  ansible.builtin.set_fact:
+    vault_secrets: {}
+  no_log: true
+
+- name: Retrieve secret bundles from OCI Vault
+  ansible.builtin.command:
+    argv:
+      - oci
+      - secrets
+      - secret-bundle
+      - get
+      - --secret-id
+      - "{{ lookup('vars', oci_vault_secret_name).ocid }}"
+      - --profile
+      - "{{ lookup('vars', oci_vault_secret_name).oci_vault_profile }}"
+      - --auth
+      - security_token
+  loop: "{{ oci_vault_secrets }}"
+  loop_control:
+    loop_var: oci_vault_secret_name
+    label: "{{ oci_vault_secret_name }}"
+  register: oci_vault_results
+  changed_when: false
+  no_log: true
+
+- name: Store decoded secrets
+  ansible.builtin.set_fact:
+    vault_secrets: >-
+      {{
+        vault_secrets | combine({
+          oci_vault_secrets[ansible_loop.index0]:
+            (
+              (item.stdout | from_json)
+              .data['secret-bundle-content'].content
+              | b64decode
+            )
+        })
+      }}
+  loop: "{{ oci_vault_results.results }}"
+  loop_control:
+    extended: true
+    label: "{{ oci_vault_secrets[ansible_loop.index0] }}"
+  no_log: true

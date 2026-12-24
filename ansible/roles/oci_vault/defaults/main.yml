@@ -1,0 +1,3 @@
+---
+# List of logical secret names to retrieve.
+oci_vault_secrets: []

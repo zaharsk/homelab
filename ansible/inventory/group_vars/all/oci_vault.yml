@@ -1,0 +1,4 @@
+---
+ubuntu-authorized-key:
+  oci_vault_profile: ZULU
+  ocid: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaorr32inx4i7lxscrurje6ib3czwkdiw43r7pwfpzej6q
