@@ -17,6 +17,7 @@
   gather_facts: true
 
   vars:
+    ansible_port: "{{ ssh_port }}"
     ansible_private_key: "{{ hostvars['localhost']['vault_secrets']['ubuntu-authorized-key'] }}"
     packages_to_install:
       - conntrack

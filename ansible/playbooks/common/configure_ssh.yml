@@ -1,0 +1,26 @@
+---
+- name: Retrieve secrets from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    oci_vault_secrets:
+      - ubuntu-authorized-key
+
+  roles:
+    - oci_vault
+
+- name: Configure SSH
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    ansible_private_key: "{{ hostvars['localhost']['vault_secrets']['ubuntu-authorized-key'] }}"
+
+  roles:
+    - role: configure_oci_firewall
+      when: "'oci' in group_names"
+    - secure_ssh
+    - change_ssh_port

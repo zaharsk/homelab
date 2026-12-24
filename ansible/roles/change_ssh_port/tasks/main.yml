@@ -1,0 +1,172 @@
+---
+- name: Validate SSH port
+  ansible.builtin.assert:
+    that:
+      - ssh_port | int >= 1
+      - ssh_port | int <= 65535
+      - ssh_port | int != 22
+    fail_msg: "ssh_port must be between 1 and 65535 and cannot be 22."
+
+- name: Check managed SSH port configuration
+  ansible.builtin.stat:
+    path: /etc/ssh/sshd_config.d/00-homelab-port.conf
+  register: ssh_port_config_stat
+
+- name: Read managed SSH port configuration
+  ansible.builtin.slurp:
+    src: /etc/ssh/sshd_config.d/00-homelab-port.conf
+  register: ssh_port_config_content
+  when: ssh_port_config_stat.stat.exists
+
+- name: Determine whether SSH port migration is required
+  ansible.builtin.set_fact:
+    ssh_port_config_text: >-
+      {{ ssh_port_config_content.content | default('') | b64decode }}
+    ssh_port_migration_required: >-
+      {{
+        not ssh_port_config_stat.stat.exists
+        or
+        ('Port ' ~ (ssh_port | string))
+        not in
+        (ssh_port_config_content.content | default('') | b64decode).splitlines()
+        or
+        'Port 22'
+        in
+        (ssh_port_config_content.content | default('') | b64decode).splitlines()
+      }}
+
+- name: Check SSH socket activation
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - is-active
+      - ssh.socket
+  register: ssh_socket_status
+  changed_when: false
+  failed_when: false
+
+- name: Temporarily enable old and new SSH ports
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-homelab-port.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Port 22
+      Port {{ ssh_port }}
+  when: ssh_port_migration_required | bool
+
+- name: Validate SSH configuration with both ports
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/sshd
+      - -t
+  changed_when: false
+  when: ssh_port_migration_required | bool
+
+- name: Reload systemd configuration
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when:
+    - ssh_port_migration_required | bool
+    - ssh_socket_status.rc == 0
+
+- name: Restart SSH socket
+  ansible.builtin.systemd:
+    name: ssh.socket
+    state: restarted
+  when:
+    - ssh_port_migration_required | bool
+    - ssh_socket_status.rc == 0
+
+- name: Restart SSH service
+  ansible.builtin.systemd:
+    name: ssh.service
+    state: restarted
+  when:
+    - ssh_port_migration_required | bool
+    - ssh_socket_status.rc != 0
+
+- name: Switch Ansible connection to the new SSH port
+  ansible.builtin.set_fact:
+    ansible_port: "{{ ssh_port | int }}"
+
+- name: Reset SSH connection
+  ansible.builtin.meta: reset_connection
+
+- name: Verify SSH connection on the new port
+  ansible.builtin.wait_for_connection:
+    delay: 2
+    timeout: 30
+    connect_timeout: 5
+
+- name: Remove old SSH port
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-homelab-port.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Port {{ ssh_port }}
+  register: ssh_port_final_config
+
+- name: Validate final SSH configuration
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/sshd
+      - -t
+  changed_when: false
+
+- name: Read effective SSH configuration
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/sshd
+      - -T
+  register: ssh_effective_config
+  changed_when: false
+
+- name: Verify effective SSH ports
+  ansible.builtin.assert:
+    that:
+      - "'port ' ~ (ssh_port | string) in ssh_effective_config.stdout_lines"
+      - "'port 22' not in ssh_effective_config.stdout_lines"
+    fail_msg: "SSH configuration still contains port 22 or does not contain the requested port."
+
+- name: Reload systemd configuration
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when:
+    - ssh_port_final_config.changed
+    - ssh_socket_status.rc == 0
+
+- name: Restart SSH socket
+  ansible.builtin.systemd:
+    name: ssh.socket
+    state: restarted
+  when:
+    - ssh_port_final_config.changed
+    - ssh_socket_status.rc == 0
+
+- name: Restart SSH service
+  ansible.builtin.systemd:
+    name: ssh.service
+    state: restarted
+  when:
+    - ssh_port_final_config.changed
+    - ssh_socket_status.rc != 0
+
+- name: Reset SSH connection
+  ansible.builtin.meta: reset_connection
+
+- name: Verify SSH connection after port migration
+  ansible.builtin.wait_for_connection:
+    delay: 2
+    timeout: 30
+    connect_timeout: 5
+
+- name: Verify old SSH port is closed
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 22
+    state: stopped
+    timeout: 5
