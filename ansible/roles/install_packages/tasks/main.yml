@@ -1,0 +1,5 @@
+---
+- name: Install packages
+  ansible.builtin.apt:
+    name: "{{ install_packages_list }}"
+    state: present

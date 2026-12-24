@@ -1,0 +1,39 @@
+---
+- name: Retrieve secrets from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    oci_vault_secrets:
+      - ubuntu-authorized-key
+
+  roles:
+    - oci_vault
+
+- name: Upgrade and configure packages
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    ansible_private_key: "{{ hostvars['localhost']['vault_secrets']['ubuntu-authorized-key'] }}"
+    packages_to_install:
+      - conntrack
+      - curl
+      - dnsutils
+      - git
+      - jq
+      - iputils-ping
+      - mc
+      - neovim
+      - netcat-openbsd
+      - tcpdump
+      - wget
+
+  roles:
+    - update_packages
+    - role: install_packages
+      vars:
+        install_packages_list: "{{ packages_to_install }}"
+    - configure_packages

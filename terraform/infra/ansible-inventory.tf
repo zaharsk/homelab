@@ -57,7 +57,7 @@ locals {
 }
 
 resource "local_file" "public_inventory" {
-  filename = "${path.module}/../../ansible/inventory/public.yaml"
+  filename = "${path.module}/../../ansible/inventory/public.yml"
 
   content = yamlencode({
     all = {
