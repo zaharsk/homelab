@@ -47,3 +47,19 @@ output "instances" {
 
   }
 }
+
+output "vault_secrets" {
+  description = "Secret names mapped to their OCIDs by account"
+
+  value = {
+    zulu = {
+      for name, secret in module.zulu_vault.secrets :
+      name => secret.id
+    }
+
+    # delta = {
+    #   for name, secret in module.delta_vault.secrets :
+    #   name => secret.id
+    # }
+  }
+}

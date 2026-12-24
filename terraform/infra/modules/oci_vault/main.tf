@@ -10,13 +10,12 @@ resource "oci_kms_key" "this" {
   compartment_id      = var.compartment_id
   display_name        = var.key_name
   management_endpoint = oci_kms_vault.this.management_endpoint
+  protection_mode     = var.key_protection_mode
 
   key_shape {
     algorithm = "AES"
     length    = 32
   }
-
-  protection_mode = "HSM"
 
   freeform_tags = var.freeform_tags
 }
@@ -29,20 +28,17 @@ resource "oci_vault_secret" "this" {
   key_id         = oci_kms_key.this.id
 
   secret_name = each.value
-  description = "Managed by Terraform. Content managed through OCI CLI."
 
   secret_content {
     content_type = "BASE64"
-    content      = base64encode("INITIAL_PLACEHOLDER")
-    name         = "initial"
-    stage        = "CURRENT"
+    content      = base64encode("WARNING_INIT_PLACEHOLDER")
   }
-
-  freeform_tags = var.freeform_tags
 
   lifecycle {
     ignore_changes = [
       secret_content
     ]
   }
+
+  freeform_tags = var.freeform_tags
 }
