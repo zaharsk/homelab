@@ -1,0 +1,43 @@
+---
+- name: Configure users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+    groups: "{{ item.groups | join(',') if item.groups is defined else omit }}"
+    append: true
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    create_home: "{{ item.create_home | default(true) }}"
+    remove: true
+  loop: "{{ identity_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Configure sudo access
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ item.name }}"
+    content: "{{ item.name }} ALL=(ALL:ALL) NOPASSWD: ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"
+  loop: "{{ identity_users | selectattr('state', 'equalto', 'present') | selectattr('sudo', 'defined') | selectattr('sudo') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove sudo access
+  ansible.builtin.file:
+    path: "/etc/sudoers.d/{{ item.name }}"
+    state: absent
+  loop: "{{ identity_users | rejectattr('state', 'equalto', 'present') | list + (identity_users | selectattr('state', 'equalto', 'present') | rejectattr('sudo', 'defined') | list) + (identity_users | selectattr('state', 'equalto', 'present') | selectattr('sudo', 'defined') | rejectattr('sudo') | list) }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Configure SSH authorized keys
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_authorized_keys | join('\n') }}"
+    state: present
+    exclusive: true
+  loop: "{{ identity_users | selectattr('state', 'equalto', 'present') | selectattr('ssh_authorized_keys', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.name }}"

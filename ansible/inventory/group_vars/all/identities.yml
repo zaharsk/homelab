@@ -1,0 +1,24 @@
+---
+################################################################################
+# IMPORTANT:
+# Add new users and groups to this file.
+# Use state: present to create/configure and state: absent to remove.
+# Entries must not be deleted from this file when an entity is removed.
+# Absence of an entry does not trigger removal on managed hosts.
+################################################################################
+
+identity_groups:
+  - name: docker
+    state: present
+
+identity_users:
+  - name: zakhar
+    state: present
+    groups:
+      - sudo
+      - docker
+    shell: /bin/bash
+    create_home: true
+    sudo: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFrI1bsCqb42p7wsr5TA9i+lD03nG1XaOQQpZ0DPtfU zaharsk@gmail.com
