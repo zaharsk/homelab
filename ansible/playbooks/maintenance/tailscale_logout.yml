@@ -1,0 +1,29 @@
+---
+- name: Retrieve secrets from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    oci_vault_secrets:
+      - ubuntu-authorized-key
+
+  roles:
+    - oci_vault
+
+- name: Disconnect hosts from Tailscale
+  hosts: tailscale
+  become: true
+  gather_facts: false
+
+  vars:
+    ansible_port: "{{ ssh_port }}"
+    ansible_private_key: "{{ hostvars['localhost']['vault_secrets']['ubuntu-authorized-key'] }}"
+
+  tasks:
+    - name: Disconnect Tailscale
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - logout
+      changed_when: true
