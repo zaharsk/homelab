@@ -10,29 +10,41 @@
 - name: Check managed SSH port configuration
   ansible.builtin.stat:
     path: /etc/ssh/sshd_config.d/00-homelab-port.conf
-  register: ssh_port_config_stat
+  register: change_ssh_port_config_stat
 
 - name: Read managed SSH port configuration
   ansible.builtin.slurp:
     src: /etc/ssh/sshd_config.d/00-homelab-port.conf
-  register: ssh_port_config_content
-  when: ssh_port_config_stat.stat.exists
+  register: change_ssh_port_config_content
+  when: change_ssh_port_config_stat.stat.exists
 
 - name: Determine whether SSH port migration is required
   ansible.builtin.set_fact:
-    ssh_port_config_text: >-
-      {{ ssh_port_config_content.content | default('') | b64decode }}
-    ssh_port_migration_required: >-
+    change_ssh_port_config_text: >-
       {{
-        not ssh_port_config_stat.stat.exists
+        change_ssh_port_config_content.content
+        | default('')
+        | b64decode
+      }}
+    change_ssh_port_migration_required: >-
+      {{
+        not change_ssh_port_config_stat.stat.exists
         or
         ('Port ' ~ (ssh_port | string))
         not in
-        (ssh_port_config_content.content | default('') | b64decode).splitlines()
+        (
+          change_ssh_port_config_content.content
+          | default('')
+          | b64decode
+        ).splitlines()
         or
         'Port 22'
         in
-        (ssh_port_config_content.content | default('') | b64decode).splitlines()
+        (
+          change_ssh_port_config_content.content
+          | default('')
+          | b64decode
+        ).splitlines()
       }}
 
 - name: Check SSH socket activation
@@ -41,7 +53,7 @@
       - systemctl
       - is-active
       - ssh.socket
-  register: ssh_socket_status
+  register: change_ssh_port_socket_status
   changed_when: false
   failed_when: false
 
@@ -54,7 +66,7 @@
     content: |
       Port 22
       Port {{ ssh_port }}
-  when: ssh_port_migration_required | bool
+  when: change_ssh_port_migration_required | bool
 
 - name: Validate SSH configuration with both ports
   ansible.builtin.command:
@@ -62,30 +74,30 @@
       - /usr/sbin/sshd
       - -t
   changed_when: false
-  when: ssh_port_migration_required | bool
+  when: change_ssh_port_migration_required | bool
 
 - name: Reload systemd configuration
   ansible.builtin.systemd:
     daemon_reload: true
   when:
-    - ssh_port_migration_required | bool
-    - ssh_socket_status.rc == 0
+    - change_ssh_port_migration_required | bool
+    - change_ssh_port_socket_status.rc == 0
 
 - name: Restart SSH socket
   ansible.builtin.systemd:
     name: ssh.socket
     state: restarted
   when:
-    - ssh_port_migration_required | bool
-    - ssh_socket_status.rc == 0
+    - change_ssh_port_migration_required | bool
+    - change_ssh_port_socket_status.rc == 0
 
 - name: Restart SSH service
   ansible.builtin.systemd:
     name: ssh.service
     state: restarted
   when:
-    - ssh_port_migration_required | bool
-    - ssh_socket_status.rc != 0
+    - change_ssh_port_migration_required | bool
+    - change_ssh_port_socket_status.rc != 0
 
 - name: Switch Ansible connection to the new SSH port
   ansible.builtin.set_fact:
@@ -108,7 +120,7 @@
     mode: "0644"
     content: |
       Port {{ ssh_port }}
-  register: ssh_port_final_config
+  register: change_ssh_port_final_config
 
 - name: Validate final SSH configuration
   ansible.builtin.command:
@@ -122,38 +134,38 @@
     argv:
       - /usr/sbin/sshd
       - -T
-  register: ssh_effective_config
+  register: change_ssh_port_effective_config
   changed_when: false
 
 - name: Verify effective SSH ports
   ansible.builtin.assert:
     that:
-      - "'port ' ~ (ssh_port | string) in ssh_effective_config.stdout_lines"
-      - "'port 22' not in ssh_effective_config.stdout_lines"
+      - "'port ' ~ (ssh_port | string) in change_ssh_port_effective_config.stdout_lines"
+      - "'port 22' not in change_ssh_port_effective_config.stdout_lines"
     fail_msg: "SSH configuration still contains port 22 or does not contain the requested port."
 
 - name: Reload systemd configuration
   ansible.builtin.systemd:
     daemon_reload: true
   when:
-    - ssh_port_final_config.changed
-    - ssh_socket_status.rc == 0
+    - change_ssh_port_final_config.changed
+    - change_ssh_port_socket_status.rc == 0
 
 - name: Restart SSH socket
   ansible.builtin.systemd:
     name: ssh.socket
     state: restarted
   when:
-    - ssh_port_final_config.changed
-    - ssh_socket_status.rc == 0
+    - change_ssh_port_final_config.changed
+    - change_ssh_port_socket_status.rc == 0
 
 - name: Restart SSH service
   ansible.builtin.systemd:
     name: ssh.service
     state: restarted
   when:
-    - ssh_port_final_config.changed
-    - ssh_socket_status.rc != 0
+    - change_ssh_port_final_config.changed
+    - change_ssh_port_socket_status.rc != 0
 
 - name: Reset SSH connection
   ansible.builtin.meta: reset_connection

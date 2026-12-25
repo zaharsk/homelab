@@ -24,11 +24,35 @@
   loop_control:
     label: "{{ item.name }}"
 
+- name: Select users without sudo access
+  ansible.builtin.set_fact:
+    configure_users_without_sudo: >-
+      {{
+        identity_users
+        | rejectattr('state', 'equalto', 'present')
+        | list
+        +
+        (
+          identity_users
+          | selectattr('state', 'equalto', 'present')
+          | rejectattr('sudo', 'defined')
+          | list
+        )
+        +
+        (
+          identity_users
+          | selectattr('state', 'equalto', 'present')
+          | selectattr('sudo', 'defined')
+          | rejectattr('sudo')
+          | list
+        )
+      }}
+
 - name: Remove sudo access
   ansible.builtin.file:
     path: "/etc/sudoers.d/{{ item.name }}"
     state: absent
-  loop: "{{ identity_users | rejectattr('state', 'equalto', 'present') | list + (identity_users | selectattr('state', 'equalto', 'present') | rejectattr('sudo', 'defined') | list) + (identity_users | selectattr('state', 'equalto', 'present') | selectattr('sudo', 'defined') | rejectattr('sudo') | list) }}"
+  loop: "{{ configure_users_without_sudo }}"
   loop_control:
     label: "{{ item.name }}"
 

@@ -14,7 +14,8 @@
     "ghcr.io/devcontainers/features/terraform:1.5.1": {},
     "ghcr.io/sliekens/devcontainer-features/ansible-core:1": {
       "collections": "community.general,ansible.posix"
-    }
+    },
+    "ghcr.io/sliekens/devcontainer-features/ansible-lint:1": {}
   },
 
   "remoteEnv": {
@@ -49,6 +50,9 @@
         "editor.formatOnPaste": true,
         "editor.defaultFormatter": "esbenp.prettier-vscode",
 
+        "ansible.lightspeed.enabled": false,
+        "ansible.lightspeed.suggestions.enabled": false,
+
         "[terraform]": {
           "editor.defaultFormatter": "hashicorp.terraform"
         },
@@ -58,7 +62,7 @@
         }
       },
 
-      "extensions": ["esbenp.prettier-vscode"]
+      "extensions": ["esbenp.prettier-vscode", "redhat.ansible"]
     }
   }
 }

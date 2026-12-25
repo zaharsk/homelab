@@ -15,7 +15,7 @@
       MaxAuthTries 3
       LoginGraceTime 30
       X11Forwarding no
-  register: secure_ssh_config
+  notify: Reload SSH daemon
 
 - name: Validate SSH configuration
   ansible.builtin.command:
@@ -24,8 +24,5 @@
       - -t
   changed_when: false
 
-- name: Reload SSH daemon
-  ansible.builtin.systemd:
-    name: ssh.service
-    state: reloaded
-  when: secure_ssh_config.changed
+- name: Apply SSH configuration changes
+  ansible.builtin.meta: flush_handlers

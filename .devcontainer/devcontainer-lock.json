@@ -30,6 +30,14 @@
       "dependsOn": [
         "ghcr.io/devcontainers/features/python:1"
       ]
+    },
+    "ghcr.io/sliekens/devcontainer-features/ansible-lint:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/sliekens/devcontainer-features/ansible-lint@sha256:7561b04fa037692264a53709df5a4db23c33c428514971e17c1abcaafc2f5fa5",
+      "integrity": "sha256:7561b04fa037692264a53709df5a4db23c33c428514971e17c1abcaafc2f5fa5",
+      "dependsOn": [
+        "ghcr.io/devcontainers/features/python:1"
+      ]
     }
   }
 }

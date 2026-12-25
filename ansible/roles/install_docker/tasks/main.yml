@@ -61,12 +61,10 @@
       - "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
     signed_by: /etc/apt/keyrings/docker.asc
     state: present
-  register: docker_repository
+  notify: Update Docker APT cache
 
-- name: Update APT cache
-  ansible.builtin.apt:
-    update_cache: true
-  when: docker_repository.changed
+- name: Apply Docker repository changes
+  ansible.builtin.meta: flush_handlers
 
 - name: Install Docker packages
   ansible.builtin.apt:

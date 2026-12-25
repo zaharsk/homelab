@@ -1,7 +1,7 @@
 ---
 - name: Initialize secret storage
   ansible.builtin.set_fact:
-    vault_secrets: {}
+    oci_vault_secrets_data: {}
   no_log: true
 
 - name: Retrieve secret bundles from OCI Vault
@@ -27,9 +27,9 @@
 
 - name: Store decoded secrets
   ansible.builtin.set_fact:
-    vault_secrets: >-
+    oci_vault_secrets_data: >-
       {{
-        vault_secrets | combine({
+        oci_vault_secrets_data | combine({
           oci_vault_secrets[ansible_loop.index0]:
             (
               (item.stdout | from_json)

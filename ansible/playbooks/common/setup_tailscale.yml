@@ -7,10 +7,12 @@
   vars:
     oci_vault_secrets:
       - tailscale-auth-key
-      - ubuntu-authorized-key
+      - ubuntu_authorized_key
 
   roles:
     - oci_vault
+
+# https://pkgs.tailscale.com/stable/#ubuntu-noble
 
 - name: Install and configure Tailscale
   hosts: tailscale
@@ -19,7 +21,7 @@
 
   vars:
     ansible_port: "{{ ssh_port }}"
-    ansible_private_key: "{{ hostvars['localhost']['vault_secrets']['ubuntu-authorized-key'] }}"
+    ansible_private_key: "{{ hostvars['localhost']['oci_vault_secrets_data']['ubuntu_authorized_key'] }}"
 
   tasks:
     - name: Install required packages
@@ -71,6 +73,6 @@
         argv:
           - tailscale
           - up
-          - --auth-key={{ hostvars['localhost']['vault_secrets']['tailscale-auth-key'] }}
+          - --auth-key={{ hostvars['localhost']['oci_vault_secrets_data']['tailscale_auth_key'] }}
       no_log: true
       changed_when: false
