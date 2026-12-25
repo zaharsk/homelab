@@ -29,6 +29,7 @@
       - mc
       - neovim
       - netcat-openbsd
+      - python3-debian
       - tcpdump
       - wget
 

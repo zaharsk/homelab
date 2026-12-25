@@ -6,8 +6,8 @@
 
   vars:
     oci_vault_secrets:
-      - ubuntu-authorized-key
       - tailscale-auth-key
+      - ubuntu-authorized-key
 
   roles:
     - oci_vault
