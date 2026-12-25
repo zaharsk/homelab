@@ -43,21 +43,17 @@ services:
 
     ports:
       # - "53443:53443/tcp" #DNS web console (HTTPS)
-      - '0.0.0.0:5353:53/udp' #DNS service
-      - '0.0.0.0:5353:53/tcp' #DNS service
+      - '0.0.0.0:53:53/udp' #DNS service
+      - '0.0.0.0:53:53/tcp' #DNS service
       - '0.0.0.0:5380:5380/tcp' #DNS web console (HTTP)
-      # - "853:853/udp" #DNS-over-QUIC service
-      # - "853:853/tcp" #DNS-over-TLS service
+      - "0.0.0.0:853:853/udp" #DNS-over-QUIC service
+      - "0.0.0.0:853:853/tcp" #DNS-over-TLS service
       # - "443:443/udp" #DNS-over-HTTPS service (HTTP/3)
       # - "443:443/tcp" #DNS-over-HTTPS service (HTTP/1.1, HTTP/2)
       # - "80:80/tcp" #DNS-over-HTTP service (use with reverse proxy or certbot certificate renewal)
       # - "8053:8053/tcp" #DNS-over-HTTP service (use with reverse proxy)
       # - "67:67/udp" #DHCP service
 
-
-    networks:
-      proxy:
-        ipv4_address: 172.18.0.53
     restart: unless-stopped
 
     healthcheck:
@@ -77,9 +73,6 @@ services:
 
     sysctls:
       - net.ipv4.ip_local_port_range=1024 65535 #remove when using "host" network mode
-networks:
-  proxy:
-    external: true
 
 volumes:
   config:
