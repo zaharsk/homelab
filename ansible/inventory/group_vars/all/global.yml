@@ -1,2 +1,3 @@
 ---
 ssh_port: 2528
+ansible_user: ubuntu
