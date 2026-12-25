@@ -12,12 +12,6 @@ services:
       - arcane-data:/app/data
       - /opt/docker:/opt/docker
 
-    networks:
-      - proxy
-
-    dns:
-      - 172.18.0.53
-
     env_file:
       - arcane.env
 
@@ -41,6 +35,3 @@ services:
 volumes:
   arcane-data:
 
-networks:
-  proxy:
-    external: true
