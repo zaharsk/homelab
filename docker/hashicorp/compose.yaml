@@ -14,8 +14,8 @@ services:
       PGID: 1000
       TZ: Europe/Belgrade
       VAULT_API_ADDR: "https://vault.unco.games"
-      VAULT_ADDR: "http://127.0.0.1:8200"
-      VAULT_CLUSTER_ADDR: "http://100.76.215.104:8201"
+      VAULT_ADDR: "http://100.106.151.26:8200"
+      VAULT_CLUSTER_ADDR: "http://100.106.151.26:8201"
 
     ports:
       - "0.0.0.0:8200:8200"
@@ -44,9 +44,6 @@ services:
 
     cap_drop:
       - ALL
-
-    dns:
-      - 172.18.0.53
 
     security_opt:
       - no-new-privileges:true
