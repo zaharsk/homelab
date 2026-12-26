@@ -21,9 +21,6 @@ services:
       - "0.0.0.0:8200:8200"
       - "0.0.0.0:8201:8201"
 
-    networks:
-      - proxy
-
     command:
       - vault
       - server
@@ -53,9 +50,6 @@ services:
 
     security_opt:
       - no-new-privileges:true
-networks:
-  proxy:
-    external: true
 
 volumes:
   logs:
