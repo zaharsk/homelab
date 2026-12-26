@@ -1,3 +1,4 @@
+
 output "instances" {
   description = "Compute instances and hosts"
 
@@ -30,7 +31,6 @@ output "instances" {
       }
     }
 
-
     hotel = {
       for name, instance in local.hotel_zulu_instances :
       name => {
@@ -44,22 +44,43 @@ output "instances" {
         groups         = instance.groups
       }
     }
-
   }
 }
 
-output "vault_secrets" {
-  description = "Secret names mapped to their OCIDs by account"
+
+output "vault_meta" {
+  description = "OCI Vault and KMS metadata by account"
 
   value = {
+    delta = {
+      vault_id            = module.delta_vault.vault_id
+      key_id              = module.delta_vault.key_id
+      crypto_endpoint     = module.delta_vault.crypto_endpoint
+      management_endpoint = module.delta_vault.management_endpoint
+    }
+
+    zulu = {
+      vault_id            = module.zulu_vault.vault_id
+      key_id              = module.zulu_vault.key_id
+      crypto_endpoint     = module.zulu_vault.crypto_endpoint
+      management_endpoint = module.zulu_vault.management_endpoint
+    }
+  }
+}
+
+
+output "vault_secrets" {
+  description = "Vault secret names mapped to their OCIDs by account"
+
+  value = {
+    delta = {
+      for name, secret in module.delta_vault.secrets :
+      name => secret.id
+    }
+
     zulu = {
       for name, secret in module.zulu_vault.secrets :
       name => secret.id
     }
-
-    # delta = {
-    #   for name, secret in module.delta_vault.secrets :
-    #   name => secret.id
-    # }
   }
 }

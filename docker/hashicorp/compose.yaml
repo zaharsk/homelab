@@ -18,8 +18,8 @@ services:
       VAULT_CLUSTER_ADDR: "http://100.76.215.104:8201"
 
     ports:
-      - '0.0.0.0:8200:8200'
-      - '0.0.0.0:8201:8201'
+      - "0.0.0.0:8200:8200"
+      - "0.0.0.0:8201:8201"
 
     networks:
       - proxy
@@ -32,7 +32,11 @@ services:
     restart: unless-stopped
 
     healthcheck:
-      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8200/v1/sys/health || exit 1" ]
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://127.0.0.1:8200/v1/sys/health || exit 1",
+        ]
       start_period: 30s
       interval: 10s
       timeout: 5s
@@ -56,5 +60,3 @@ networks:
 volumes:
   logs:
   file:
-
-
