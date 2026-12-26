@@ -5,7 +5,8 @@
 locals {
   zulu_vault_secrets = toset([
     "tailscale-auth-key",
-    "ubuntu-authorized-key"
+    "ubuntu-authorized-key",
+    "vault-root-token"
   ])
 
   zulu_iam_dynamic_group_hosts = toset([])
@@ -47,8 +48,8 @@ resource "oci_identity_dynamic_group" "zulu_compute" {
   description = "Groups selected Homelab Compute instances for centralized OCI IAM access management."
 
   matching_rule = "ANY {${join(", ", [
-    for host in local.delta_iam_dynamic_group_hosts :
-    "ALL {instance.id = '${module.delta_compute[host].id}'}"
+    for host in local.zulu_iam_dynamic_group_hosts :
+    "ALL {instance.id = '${module.zulu_compute[host].id}'}"
   ])}}"
 }
 
