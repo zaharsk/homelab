@@ -47,7 +47,7 @@ resource "oci_identity_dynamic_group" "delta_compute" {
 
   matching_rule = "ANY {${join(", ", [
     for host in local.delta_iam_dynamic_group_hosts :
-    "ALL {resource.type = 'instance', resource.id = '${module.delta_compute[host].id}'}"
+    "ALL {instance.id = '${module.delta_compute[host].id}'}"
   ])}}"
 }
 
