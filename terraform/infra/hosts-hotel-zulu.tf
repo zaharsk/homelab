@@ -5,9 +5,11 @@ locals {
       initial_ip   = "192.168.0.101"
       # initial_ip   = "100.118.134.15"
       groups = [
-        local.groups.k3s_agent,
+        local.groups.hotel,
         local.groups.k3s_cluster,
+        local.groups.k3s_server,
         local.groups.tailscale,
+        local.groups.zulu,
       ]
     }
 
@@ -16,9 +18,11 @@ locals {
       initial_ip   = "192.168.0.102"
       # initial_ip   = "100.104.110.10"
       groups = [
+        local.groups.hotel,
         local.groups.k3s_agent,
         local.groups.k3s_cluster,
         local.groups.tailscale,
+        local.groups.zulu,
       ]
     }
   }

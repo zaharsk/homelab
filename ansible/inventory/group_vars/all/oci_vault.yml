@@ -1,4 +1,8 @@
 ---
+k3s_token:
+  oci_vault_profile: ZULU
+  ocid: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyanldyp56ex4rcbio5eds64znqn3vzepltimwppvkp7eja
+
 tailscale_auth_key:
   oci_vault_profile: ZULU
   ocid: ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaaztdsicyaegpetzmqpuc5fstd432smspvvxoa2eqjcrfhamfmbofq

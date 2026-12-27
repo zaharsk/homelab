@@ -5,41 +5,53 @@
 ### [01-01] Create session
 
 ```bash
-oci session authenticate --region eu-frankfurt-1 --profile-name DELTA
+oci session authenticate \
+    --region eu-frankfurt-1 \
+    --profile-name DELTA
 ```
 
 ```bash
-oci session authenticate --region eu-amsterdam-1 --profile-name ZULU
+oci session authenticate \
+    --region eu-amsterdam-1 \
+    --profile-name ZULU
 ```
 
 ### [01-02] Refresh session
 
 ```bash
-oci session refresh --profile DELTA
+oci session refresh \
+    --profile DELTA
 ```
 
 ```bash
-oci session refresh --profile ZULU
+oci session refresh \
+    --profile ZULU
 ```
 
 ### [01-03] Get root compartment ID
 
 ```bash
-oci iam compartment list --profile DELTA --auth security_token | jq -r '.data[0]."compartment-id"'
+oci profile current \
+	--profile DELTA \
+	--query 'data.tenancy' \
+	--raw-output
 ```
 
 ```bash
-oci iam compartment list --profile ZULU --auth security_token | jq -r '.data[0]."compartment-id"'
+oci profile current \
+	--profile ZULU \
+	--query 'data.tenancy' \
+	--raw-output
 ```
 
 ### [01-04] Create a bucket for Terraform state
 
 ```bash
 oci os bucket create \
-    --profile %PROFILE_NAME% \
+    --profile "$PROFILE" \
     --auth security_token \
-    --compartment-id %PROFILE_TENANCY_OCID% \
-    --region %PROFILE_REGION% \
+    --compartment-id "$COMPARTMENT_OCID" \
+    --region "$REGION_NAME" \
     --name homelab-tf-state \
     --public-access-type NoPublicAccess \
     --versioning Enabled
@@ -49,69 +61,86 @@ oci os bucket create \
 
 ```bash
 oci os bucket get \
-	--profile %PROFILE_NAME% \
+	--profile DELTA \
 	--auth security_token \
-    --bucket-name homelab-tf-state \
-    | jq
+	--bucket-name homelab-tf-state \
+	--query 'data.{"name": "name", "namespace":"namespace"}, "id":"id"' \
+	| jq
 ```
 
 ```bash
-oci os bucket get --auth security_token \
-	--profile %PROFILE_NAME% \
-    --bucket-name homelab-tf-state \
-    --query 'data.{OCID: id, name: name}' \
-    | jq
+oci os bucket get \
+	--profile ZULU \
+	--auth security_token \
+	--bucket-name homelab-tf-state \
+	--query 'data.{"name": "name", "namespace":"namespace"}, "id":"id"' \
+	| jq
 ```
 
 ### [01-06] Get bucket content
 
 ```bash
-oci os object list --auth security_token \
+oci os object list \
     --profile ZULU \
+    --auth security_token \
     --bucket-name homelab-tf-state \
-    | jq
+    --query 'data[].{"name":"name", "time-created":"time-created", "time-modified":"time-modified"}' \
+    --output table
 ```
 
 ### [01-07] Get Homelab compartment ID
 
 ```bash
-oci iam compartment list --auth security_token \
+oci iam compartment list \
     --profile DELTA \
-    | jq -r '.data[] | [."name", ."id"] | @tsv'
+    --auth security_token \
+    --query 'data[].{"name":"name", "id":"id", "lifecycle-state":"lifecycle-state"}' \
+    --output table
+    # | jq -r '.data[] | [."name", ."id"] | @tsv'
 ```
 
 ```bash
-oci iam compartment list --auth security_token \
+oci iam compartment list \
     --profile ZULU \
-    | jq -r '.data[] | [."name", ."id"] | @tsv'
+    --auth security_token \
+    --query 'data[].{"name":"name", "id":"id", "lifecycle-state":"lifecycle-state"}' \
+    --output table
 ```
 
 ### [01-08] Get all OCI Vaults
 
 ```bash
-oci kms management vault list --auth security_token --all \
+oci kms management vault list \
     --profile ZULU \
-	--compartment-id %HOMELAB_COMPARTMENT_ID% \
-    | jq
+    --auth security_token \
+	--compartment-id "$HOMELAB_COMPARTMENT_ID" \
+	--all \
+	--query 'data[].{"display-name":"display-name", "id":"id", "lifecycle-state":"lifecycle-state"}' \
+    --output table
 ```
 
 ### [01-09] Get OCI Vault info
 
 ```bash
-oci kms management vault get --auth security_token \
-    --profile ZULU \
-    --vault-id %VAULT_ID% \
+oci kms management vault get \
+	--profile ZULU \
+	--auth security_token \
+	--vault-id "$HOMELAB_COMPARTMENT_ID" \
+	--query 'data.{"crypto-endpoint":"crypto-endpoint", "display-name":"display-name", "lifecycle-state":"lifecycle-state", "management-endpoint":"management-endpoint"}' \
     | jq
 ```
 
 ### [01-10] Get Vault Master Encryption Key
 
 ```bash
-oci kms management key list --auth security_token --all \
+oci kms management key list \
     --profile ZULU \
-    --compartment-id %HOMELAB_COMPARTMENT_ID% \
-    --endpoint %VAULT_MANAGEMENT_ENDPOINT% \
-    | jq
+    --auth security_token \
+    --compartment-id "$HOMELAB_COMPARTMENT_ID" \
+    --endpoint "$VAULT_MANAGEMENT_ENDPOINT" \
+    --all \
+    --query 'data[].{"display-name":"display-name", "id":"id", "lifecycle-state":"lifecycle-state", "protection-mode":"protection-mode"}' \
+    --output table
 ```
 
 ### [01-11] Create OCI Vault secret from file
@@ -145,9 +174,9 @@ oci vault secret list --auth security_token --all \
     --profile ZULU \
     --compartment-id %HOMELAB_COMPARTMENT_ID% \
     | jq '.data[] | {
+        id: .id,
         "secret-name": ."secret-name",
-        "vault-id": ."vault-id",
-        id: .id
+        "vault-id": ."vault-id"
         }'
 ```
 
@@ -181,7 +210,10 @@ oci vault secret update-base64 --auth security_token \
   --secret-id %SECRET_ID% \
   --secret-content-content "$(printf '%s' "$SECRET_CONTENT" | base64 -w 0)" \
   --secret-content-stage CURRENT \
-  | jq '."data" | {"current-version-number" : ."current-version-number"}'
+  | jq '.data | {
+      "secret-name": ."secret-name",
+      "current-version-number": ."current-version-number"
+    }'
 ```
 
 ### [01-13] Update secret from file

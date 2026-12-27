@@ -21,7 +21,7 @@
 
   vars:
     ansible_port: "{{ ssh_port }}"
-    ansible_private_key: "{{ hostvars['localhost']['oci_vault_secrets_data']['ubuntu_authorized_key'] }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_authorized_key'] }}"
 
   tasks:
     - name: Install required packages
@@ -73,6 +73,6 @@
         argv:
           - tailscale
           - up
-          - --auth-key={{ hostvars['localhost']['oci_vault_secrets_data']['tailscale_auth_key'] }}
+          - --auth-key={{ hostvars['localhost']['tailscale_auth_key'] }}
       no_log: true
       changed_when: false

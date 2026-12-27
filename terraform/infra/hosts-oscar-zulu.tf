@@ -259,10 +259,11 @@ locals {
       ]
 
       groups = [
-        local.groups.k3s_agent,
         local.groups.k3s_cluster,
-        local.groups.oci,
+        local.groups.k3s_server,
+        local.groups.oscar,
         local.groups.tailscale,
+        local.groups.zulu,
       ]
     }
 
@@ -280,8 +281,9 @@ locals {
       groups = [
         local.groups.k3s_agent,
         local.groups.k3s_cluster,
-        local.groups.oci,
+        local.groups.oscar,
         local.groups.tailscale,
+        local.groups.zulu,
       ]
     }
   }

@@ -13,7 +13,7 @@
     },
     "ghcr.io/devcontainers/features/terraform:1.5.1": {},
     "ghcr.io/sliekens/devcontainer-features/ansible-core:1": {
-      "collections": "community.general,ansible.posix"
+      // "collections": "community.general,ansible.posix,git+https://github.com/k3s-io/k3s-ansible.git"
     },
     "ghcr.io/sliekens/devcontainer-features/ansible-lint:1": {}
   },

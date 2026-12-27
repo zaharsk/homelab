@@ -1,0 +1,13 @@
+---
+collections:
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+
+  - name: https://github.com/ansible-collections/ansible.utils.git
+    type: git
+
+  - name: https://github.com/k3s-io/k3s-ansible.git
+    type: git

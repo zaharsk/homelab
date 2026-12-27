@@ -6,117 +6,186 @@ import sys
 from pathlib import Path
 
 
-# ============================================================
-# Configuration
-# ============================================================
+TERRAFORM_DIR = (
+    Path(__file__).resolve().parents[1] / "terraform" / "infra"
+)
 
-INVENTORY_FILES = [
-    "ansible/inventory/public.yml",
-    "ansible/inventory/tailscale.yml",
-]
-
-SSH_PORTS = [22, 2528]
-
+SSH_PORT = 2528
 KNOWN_HOSTS = Path.home() / ".ssh" / "known_hosts"
 
 
-# ============================================================
-# Helpers
-# ============================================================
-
-def run_command(command):
-    return subprocess.run(
+def run_command(command, cwd=None):
+    result = subprocess.run(
         command,
+        cwd=cwd,
         capture_output=True,
         text=True,
-        check=False,
     )
 
-
-def load_inventory(inventory_file):
-    result = run_command([
-        "ansible-inventory",
-        "-i", inventory_file,
-        "--list",
-    ])
-
     if result.returncode != 0:
-        print(f"[ERROR] Cannot load inventory: {inventory_file}")
-        print(result.stderr.strip())
-        return {}
+        raise RuntimeError(
+            f"Command failed: {' '.join(command)}\n"
+            f"Exit code: {result.returncode}\n"
+            f"STDOUT:\n{result.stdout}\n"
+            f"STDERR:\n{result.stderr}"
+        )
 
-    inventory = json.loads(result.stdout)
-
-    return inventory.get("_meta", {}).get("hostvars", {})
-
-
-def known_host_exists(host, port):
-    target = host if port == 22 else f"[{host}]:{port}"
-
-    result = run_command([
-        "ssh-keygen",
-        "-F", target,
-        "-f", str(KNOWN_HOSTS),
-    ])
-
-    return result.returncode == 0
+    return result.stdout.strip()
 
 
-def scan_host(host, port):
-    result = run_command([
-        "ssh-keyscan",
-        "-T", "5",
-        "-p", str(port),
-        host,
-    ])
+def get_terraform_instances():
+    output = run_command(
+        ["terraform", "output", "-json", "instances"],
+        cwd=TERRAFORM_DIR,
+    )
 
-    if result.returncode != 0 or not result.stdout.strip():
-        return False
-
-    with KNOWN_HOSTS.open("a") as known_hosts:
-        known_hosts.write(result.stdout)
-
-    return True
+    return json.loads(output)
 
 
-# ============================================================
-# Main
-# ============================================================
+def get_existing_keys(entry):
+    result = subprocess.run(
+        [
+            "ssh-keygen",
+            "-F", entry,
+            "-f", str(KNOWN_HOSTS),
+        ],
+        capture_output=True,
+        text=True,
+    )
 
-def main():
-    if not KNOWN_HOSTS.exists():
-        KNOWN_HOSTS.parent.mkdir(parents=True, exist_ok=True)
-        KNOWN_HOSTS.touch(mode=0o600)
+    if result.returncode not in (0, 1):
+        raise RuntimeError(
+            f"Failed to inspect known_hosts entry: {entry}\n"
+            f"{result.stderr}"
+        )
 
-    hosts = {}
+    return {
+        (fields[1], fields[2])
+        for line in result.stdout.splitlines()
+        if not line.startswith("#")
+        and len(fields := line.split()) >= 3
+    }
 
-    for inventory_file in INVENTORY_FILES:
-        print(f"\n[INVENTORY] {inventory_file}")
 
-        inventory_hosts = load_inventory(inventory_file)
+def scan_host(ip):
+    result = subprocess.run(
+        [
+            "ssh-keyscan",
+            "-T", "5",
+            "-p", str(SSH_PORT),
+            ip,
+        ],
+        capture_output=True,
+        text=True,
+    )
 
-        for hostname, variables in inventory_hosts.items():
-            target = variables.get("ansible_host", hostname)
-            hosts[target] = hostname
+    lines = [
+        line
+        for line in result.stdout.splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
 
-    print(f"\nFound {len(hosts)} unique hosts.")
+    if not lines:
+        raise RuntimeError(
+            f"No SSH host keys received from {ip}\n"
+            f"{result.stderr}"
+        )
 
-    for address, hostname in hosts.items():
-        print(f"\n[HOST] {hostname} ({address})")
+    keys = {
+        (fields[1], fields[2])
+        for line in lines
+        if len(fields := line.split()) >= 3
+    }
 
-        for port in SSH_PORTS:
-            if known_host_exists(address, port):
-                print(f"[SKIP] Port {port}: entry already exists.")
+    return keys, lines
+
+
+def update_known_hosts(instances):
+    KNOWN_HOSTS.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    KNOWN_HOSTS.touch(exist_ok=True)
+
+    additions = []
+
+    for region in instances.values():
+        for instance in region.values():
+            hostname = instance["display_name"]
+            public_ip = instance.get("public_ip")
+
+            if not public_ip:
+                print(
+                    f"[SKIPPED] {hostname}: no public IP",
+                    flush=True,
+                )
                 continue
 
-            print(f"[SCAN] Trying port {port}...")
+            entry = f"[{public_ip}]:{SSH_PORT}"
 
-            if scan_host(address, port):
-                print(f"[OK] Host key added (port {port}).")
-                break
-        else:
-            print("[WARN] No SSH connection on configured ports.")
+            print(f"\n[PROCESSING] {hostname}", flush=True)
+            print(f"  Public IP: {public_ip}", flush=True)
+
+            scanned_keys, scanned_lines = scan_host(public_ip)
+            existing_keys = get_existing_keys(entry)
+
+            if existing_keys:
+                if not existing_keys.intersection(scanned_keys):
+                    raise RuntimeError(
+                        f"SSH host key mismatch for {entry}"
+                    )
+
+                print(
+                    f"  [SKIPPED] Already in known_hosts",
+                    flush=True,
+                )
+                continue
+
+            additions.extend(
+                line.replace(
+                    line.split()[0],
+                    entry,
+                    1,
+                )
+                for line in scanned_lines
+            )
+
+            print(
+                f"  [ADDED] {entry}",
+                flush=True,
+            )
+
+    if additions:
+        with KNOWN_HOSTS.open(
+            "a",
+            encoding="utf-8",
+        ) as file:
+            file.write("\n".join(additions) + "\n")
+
+        print(
+            f"\n[COMPLETE] Added {len(additions)} SSH key entries.",
+            flush=True,
+        )
+    else:
+        print(
+            "\n[COMPLETE] No changes required.",
+            flush=True,
+        )
+
+
+def main():
+    instances = get_terraform_instances()
+    update_known_hosts(instances)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        print(
+            f"\n[ERROR] {error}",
+            file=sys.stderr,
+            flush=True,
+        )
+        sys.exit(1)

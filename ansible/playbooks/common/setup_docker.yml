@@ -18,7 +18,7 @@
 
   vars:
     ansible_port: "{{ ssh_port }}"
-    ansible_private_key: "{{ hostvars['localhost']['oci_vault_secrets_data']['ubuntu_authorized_key'] }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_authorized_key'] }}"
 
   roles:
     - install_docker

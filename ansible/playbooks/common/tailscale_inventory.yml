@@ -17,7 +17,7 @@
 
   vars:
     ansible_port: "{{ ssh_port }}"
-    ansible_private_key: "{{ hostvars['localhost']['oci_vault_secrets_data']['ubuntu_authorized_key'] }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_authorized_key'] }}"
 
   tasks:
     - name: Get Tailscale IPv4 address
@@ -39,7 +39,6 @@
   gather_facts: false
 
   vars:
-    source_inventory: "{{ playbook_dir }}/../../inventory/public.yml"
     destination_inventory: "{{ playbook_dir }}/../../inventory/tailscale.yml"
     generator_script: "{{ playbook_dir }}/../../../scripts/generate_tailscale_inventory.py"
 
@@ -59,7 +58,6 @@
         argv:
           - "{{ ansible_playbook_python }}"
           - "{{ generator_script }}"
-          - "{{ source_inventory }}"
           - "{{ destination_inventory }}"
         stdin: "{{ tailscale_ips | to_json }}"
       changed_when: true

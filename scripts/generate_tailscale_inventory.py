@@ -1,44 +1,59 @@
+
 #!/usr/bin/env python3
 
 import ipaddress
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 import yaml
 
 
-def replace_host_addresses(groups, tailscale_ips):
-    for group in groups.values():
-        hosts = group.get("hosts", {})
+ROOT_DIR = Path(__file__).resolve().parents[1]
 
-        for hostname, host_vars in hosts.items():
-            if hostname not in tailscale_ips:
-                raise ValueError(
-                    f"Missing Tailscale IP for host: {hostname}"
-                )
-
-            host_vars["ansible_host"] = tailscale_ips[hostname]
-
-        children = group.get("children", {})
-        if children:
-            replace_host_addresses(children, tailscale_ips)
+SOURCE_INVENTORY = ROOT_DIR / "ansible" / "inventory" / "terraform.py"
 
 
-def main():
-    source = Path(sys.argv[1])
-    destination = Path(sys.argv[2])
+def get_source_inventory():
+    result = subprocess.run(
+        [sys.executable, str(SOURCE_INVENTORY), "--list"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
 
-    tailscale_ips = json.load(sys.stdin)
+    return json.loads(result.stdout)
+
+
+def replace_host_addresses(inventory, tailscale_ips):
+    hostvars = inventory["_meta"]["hostvars"]
 
     for hostname, address in tailscale_ips.items():
         ipaddress.IPv4Address(address)
 
-    with source.open("r", encoding="utf-8") as file:
-        inventory = yaml.safe_load(file)
+        if hostname not in hostvars:
+            raise ValueError(
+                f"Unknown host in Tailscale inventory: {hostname}"
+            )
+
+        hostvars[hostname]["ansible_host"] = address
+
+
+def main():
+    if len(sys.argv) != 2:
+        raise ValueError(
+            "Usage: generate_tailscale_inventory.py DESTINATION"
+        )
+
+    destination = Path(sys.argv[1]).resolve()
+
+    tailscale_ips = json.load(sys.stdin)
+
+    inventory = get_source_inventory()
 
     replace_host_addresses(
-        inventory["all"]["children"],
+        inventory,
         tailscale_ips,
     )
 

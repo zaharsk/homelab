@@ -259,9 +259,10 @@ locals {
       ]
 
       groups = [
+        local.groups.delta,
         local.groups.k3s_cluster,
         local.groups.k3s_server,
-        local.groups.oci,
+        local.groups.oscar,
         local.groups.tailscale,
       ]
     }
@@ -278,8 +279,9 @@ locals {
       ]
 
       groups = [
+        local.groups.delta,
         local.groups.docker,
-        local.groups.oci,
+        local.groups.oscar,
         local.groups.tailscale,
       ]
     }
