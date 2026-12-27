@@ -1,5 +1,5 @@
-_meta:
-  hostvars:
+all:
+  hosts:
     oscar-delta-alpha:
       ansible_host: 100.124.227.36
     oscar-delta-bravo:
@@ -12,61 +12,3 @@ _meta:
       ansible_host: 100.73.184.4
     oscar-zulu-bravo:
       ansible_host: 100.94.220.126
-all:
-  children:
-  - delta
-  - k3s_cluster
-  - k3s_server
-  - oscar
-  - tailscale
-  - docker
-  - hotel
-  - zulu
-  - k3s_agent
-delta:
-  hosts:
-  - oscar-delta-alpha
-  - oscar-delta-bravo
-k3s_cluster:
-  hosts:
-  - oscar-delta-alpha
-  - hotel-zulu-alpha
-  - hotel-zulu-bravo
-  - oscar-zulu-alpha
-  - oscar-zulu-bravo
-k3s_server:
-  hosts:
-  - oscar-delta-alpha
-  - hotel-zulu-alpha
-  - oscar-zulu-alpha
-oscar:
-  hosts:
-  - oscar-delta-alpha
-  - oscar-delta-bravo
-  - oscar-zulu-alpha
-  - oscar-zulu-bravo
-tailscale:
-  hosts:
-  - oscar-delta-alpha
-  - oscar-delta-bravo
-  - hotel-zulu-alpha
-  - hotel-zulu-bravo
-  - oscar-zulu-alpha
-  - oscar-zulu-bravo
-docker:
-  hosts:
-  - oscar-delta-bravo
-hotel:
-  hosts:
-  - hotel-zulu-alpha
-  - hotel-zulu-bravo
-zulu:
-  hosts:
-  - hotel-zulu-alpha
-  - hotel-zulu-bravo
-  - oscar-zulu-alpha
-  - oscar-zulu-bravo
-k3s_agent:
-  hosts:
-  - hotel-zulu-bravo
-  - oscar-zulu-bravo

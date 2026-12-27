@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import ipaddress
@@ -12,7 +11,9 @@ import yaml
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
-SOURCE_INVENTORY = ROOT_DIR / "ansible" / "inventory" / "terraform.py"
+SOURCE_INVENTORY = (
+    ROOT_DIR / "ansible" / "inventory" / "terraform.py"
+)
 
 
 def get_source_inventory():
@@ -26,8 +27,10 @@ def get_source_inventory():
     return json.loads(result.stdout)
 
 
-def replace_host_addresses(inventory, tailscale_ips):
+def generate_inventory(inventory, tailscale_ips):
     hostvars = inventory["_meta"]["hostvars"]
+
+    hosts = {}
 
     for hostname, address in tailscale_ips.items():
         ipaddress.IPv4Address(address)
@@ -37,7 +40,15 @@ def replace_host_addresses(inventory, tailscale_ips):
                 f"Unknown host in Tailscale inventory: {hostname}"
             )
 
-        hostvars[hostname]["ansible_host"] = address
+        hosts[hostname] = {
+            "ansible_host": address,
+        }
+
+    return {
+        "all": {
+            "hosts": hosts,
+        }
+    }
 
 
 def main():
@@ -49,19 +60,21 @@ def main():
     destination = Path(sys.argv[1]).resolve()
 
     tailscale_ips = json.load(sys.stdin)
-
     inventory = get_source_inventory()
 
-    replace_host_addresses(
+    tailscale_inventory = generate_inventory(
         inventory,
         tailscale_ips,
     )
 
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     with destination.open("w", encoding="utf-8") as file:
         yaml.safe_dump(
-            inventory,
+            tailscale_inventory,
             file,
             allow_unicode=True,
             sort_keys=False,
