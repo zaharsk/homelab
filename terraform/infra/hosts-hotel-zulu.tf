@@ -2,8 +2,8 @@ locals {
   hotel_zulu_instances = {
     alpha = {
       display_name = "hotel-zulu-alpha"
-      initial_ip   = "192.168.0.101"
-      # initial_ip = "100.118.134.15"
+      # initial_ip   = "192.168.0.101"
+      initial_ip = "100.118.134.15"
       groups = [
         local.groups.hotel,
         local.groups.hotel_zulu,
@@ -16,8 +16,8 @@ locals {
 
     bravo = {
       display_name = "hotel-zulu-bravo"
-      initial_ip   = "192.168.0.102"
-      # initial_ip = "100.104.110.10"
+      # initial_ip   = "192.168.0.102"
+      initial_ip = "100.104.110.10"
       groups = [
         local.groups.hotel,
         local.groups.hotel_zulu,
