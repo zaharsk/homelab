@@ -9,4 +9,4 @@ configMapGenerator:
       - technitium.yaml
 
 generatorOptions:
-  disableNameSuffixHash: false
+  disableNameSuffixHash: true
