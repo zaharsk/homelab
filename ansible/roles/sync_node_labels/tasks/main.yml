@@ -1,0 +1,115 @@
+---
+- name: Determine Kubernetes node name
+  ansible.builtin.set_fact:
+    sync_node_labels_current_node_name: >-
+      {{
+        hostvars[inventory_hostname].k3s_node_name
+        | default(inventory_hostname)
+      }}
+
+- name: Retrieve Kubernetes node information
+  ansible.builtin.command:
+    argv:
+      - k3s
+      - kubectl
+      - get
+      - node
+      - "{{ sync_node_labels_current_node_name }}"
+      - -o
+      - json
+  delegate_to: "{{ k3s_label_control_node }}"
+  register: sync_node_labels_node_result
+  changed_when: false
+
+- name: Parse Kubernetes node information
+  ansible.builtin.set_fact:
+    sync_node_labels_current_node: >-
+      {{ sync_node_labels_node_result.stdout | from_json }}
+
+- name: Validate Kubernetes node name
+  ansible.builtin.assert:
+    that:
+      - >-
+        sync_node_labels_current_node.metadata.name
+        == sync_node_labels_current_node_name
+    fail_msg: >-
+      Expected Kubernetes node '{{ sync_node_labels_current_node_name }}',
+      got '{{ sync_node_labels_current_node.metadata.name }}'.
+
+- name: Determine Terraform inventory groups
+  ansible.builtin.set_fact:
+    sync_node_labels_inventory_groups: >-
+      {{
+        hostvars[inventory_hostname].group_names
+        | difference(k3s_label_excluded_groups)
+        | map('replace', '_', '-')
+        | list
+      }}
+
+- name: Build desired Kubernetes node labels
+  ansible.builtin.set_fact:
+    sync_node_labels_desired_labels: >-
+      {{
+        dict(
+          (
+            sync_node_labels_inventory_groups
+            | map('regex_replace', '^', k3s_label_domain ~ '/group-')
+            | list
+          )
+          | zip(
+            ['true'] * (sync_node_labels_inventory_groups | length)
+          )
+        )
+      }}
+
+- name: Find existing Homelab-managed labels
+  ansible.builtin.set_fact:
+    sync_node_labels_existing_labels: >-
+      {{
+        sync_node_labels_current_node.metadata.labels
+        | default({})
+        | dict2items
+        | selectattr(
+            'key',
+            'match',
+            '^' ~ (k3s_label_domain | regex_escape) ~ '/group-'
+          )
+        | items2dict
+      }}
+
+- name: Determine obsolete Kubernetes node labels
+  ansible.builtin.set_fact:
+    sync_node_labels_obsolete_labels: >-
+      {{
+        sync_node_labels_existing_labels.keys()
+        | difference(sync_node_labels_desired_labels.keys())
+        | list
+      }}
+
+- name: Remove obsolete Kubernetes node labels
+  ansible.builtin.command:
+    argv:
+      - k3s
+      - kubectl
+      - label
+      - node
+      - "{{ sync_node_labels_current_node_name }}"
+      - "{{ item }}-"
+  delegate_to: "{{ k3s_label_control_node }}"
+  loop: "{{ sync_node_labels_obsolete_labels }}"
+  changed_when: true
+
+- name: Apply desired Kubernetes node labels
+  ansible.builtin.command:
+    argv:
+      - k3s
+      - kubectl
+      - label
+      - node
+      - "{{ sync_node_labels_current_node_name }}"
+      - "{{ item.key }}={{ item.value }}"
+      - --overwrite
+  delegate_to: "{{ k3s_label_control_node }}"
+  loop: "{{ sync_node_labels_desired_labels | dict2items }}"
+  when: sync_node_labels_existing_labels.get(item.key) != item.value
+  changed_when: true

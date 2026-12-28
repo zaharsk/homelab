@@ -1,0 +1,34 @@
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
+      ansible_python_interpreter: /usr/local/py-utils/venvs/ansible-core/bin/python
+    oscar-delta-alpha:
+      ansible_host: 100.124.227.36
+    oscar-delta-bravo:
+      ansible_host: 100.106.151.26
+  children:
+    k3s_cluster:
+      hosts:
+        oscar-delta-alpha: {}
+    k3s_server:
+      hosts:
+        oscar-delta-alpha: {}
+    k3s_traefik:
+      hosts:
+        oscar-delta-alpha: {}
+    oscar:
+      hosts:
+        oscar-delta-alpha: {}
+        oscar-delta-bravo: {}
+    oscar_delta:
+      hosts:
+        oscar-delta-alpha: {}
+        oscar-delta-bravo: {}
+    tailscale:
+      hosts:
+        oscar-delta-alpha: {}
+        oscar-delta-bravo: {}
+    docker:
+      hosts:
+        oscar-delta-bravo: {}

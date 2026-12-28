@@ -28,6 +28,10 @@ oci session refresh \
     --profile ZULU
 ```
 
+```bash
+oci session refresh --profile DELTA && oci session refresh --profile ZULU
+```
+
 ### [01-03] Get root compartment ID
 
 ```bash

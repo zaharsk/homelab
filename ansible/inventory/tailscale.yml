@@ -1,5 +1,8 @@
 all:
   hosts:
+    localhost:
+      ansible_connection: local
+      ansible_python_interpreter: /usr/local/py-utils/venvs/ansible-core/bin/python
     oscar-delta-alpha:
       ansible_host: 100.124.227.36
     oscar-delta-bravo:
@@ -13,10 +16,6 @@ all:
     oscar-zulu-bravo:
       ansible_host: 100.94.220.126
   children:
-    delta:
-      hosts:
-        oscar-delta-alpha: {}
-        oscar-delta-bravo: {}
     k3s_cluster:
       hosts:
         oscar-delta-alpha: {}
@@ -29,12 +28,19 @@ all:
         oscar-delta-alpha: {}
         hotel-zulu-alpha: {}
         oscar-zulu-alpha: {}
+    k3s_traefik:
+      hosts:
+        oscar-delta-alpha: {}
     oscar:
       hosts:
         oscar-delta-alpha: {}
         oscar-delta-bravo: {}
         oscar-zulu-alpha: {}
         oscar-zulu-bravo: {}
+    oscar_delta:
+      hosts:
+        oscar-delta-alpha: {}
+        oscar-delta-bravo: {}
     tailscale:
       hosts:
         oscar-delta-alpha: {}
@@ -50,13 +56,15 @@ all:
       hosts:
         hotel-zulu-alpha: {}
         hotel-zulu-bravo: {}
-    zulu:
+    hotel_zulu:
       hosts:
         hotel-zulu-alpha: {}
         hotel-zulu-bravo: {}
-        oscar-zulu-alpha: {}
-        oscar-zulu-bravo: {}
     k3s_agent:
       hosts:
         hotel-zulu-bravo: {}
+        oscar-zulu-bravo: {}
+    oscar_zulu:
+      hosts:
+        oscar-zulu-alpha: {}
         oscar-zulu-bravo: {}

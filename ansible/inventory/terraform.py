@@ -28,9 +28,15 @@ def generate_inventory():
 
     inventory = {
         "_meta": {
-            "hostvars": {}
+            "hostvars": {
+                "localhost": {
+                    "ansible_connection": "local",
+                    "ansible_python_interpreter": sys.executable
+                }
+            }
         },
         "all": {
+            "hosts": ["localhost"],
             "children": []
         }
     }

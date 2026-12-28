@@ -1,0 +1,35 @@
+---
+- name: Retrieve secrets from OCI Vault
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    oci_vault_secrets:
+      - ubuntu_authorized_key
+
+  roles:
+    - role: oci_vault
+
+- name: Synchronize Kubernetes node labels
+  hosts: k3s_cluster
+  gather_facts: false
+  become: true
+
+  vars:
+    ansible_port: "{{ ssh_port }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_authorized_key'] }}"
+
+    # The first K3s server is the kubectl execution point.
+    k3s_label_control_node: "{{ groups['k3s_server'] | first }}"
+
+    # Namespace for labels managed by this role.
+    k3s_label_domain: homelab.unco.games
+
+    # Inventory groups that must not become node labels.
+    k3s_label_excluded_groups:
+      - all
+      - ungrouped
+
+  roles:
+    - role: sync_node_labels

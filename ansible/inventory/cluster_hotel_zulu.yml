@@ -1,0 +1,32 @@
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
+      ansible_python_interpreter: /usr/local/py-utils/venvs/ansible-core/bin/python
+    hotel-zulu-alpha:
+      ansible_host: 100.118.134.15
+    hotel-zulu-bravo:
+      ansible_host: 100.104.110.10
+  children:
+    k3s_cluster:
+      hosts:
+        hotel-zulu-alpha: {}
+        hotel-zulu-bravo: {}
+    k3s_server:
+      hosts:
+        hotel-zulu-alpha: {}
+    tailscale:
+      hosts:
+        hotel-zulu-alpha: {}
+        hotel-zulu-bravo: {}
+    hotel:
+      hosts:
+        hotel-zulu-alpha: {}
+        hotel-zulu-bravo: {}
+    hotel_zulu:
+      hosts:
+        hotel-zulu-alpha: {}
+        hotel-zulu-bravo: {}
+    k3s_agent:
+      hosts:
+        hotel-zulu-bravo: {}

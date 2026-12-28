@@ -21,6 +21,6 @@
 
   roles:
     - role: configure_oci_firewall
-      when: "'oci' in group_names"
+      when: "'oscar' in group_names"
     - secure_ssh
     - change_ssh_port

@@ -262,8 +262,8 @@ locals {
         local.groups.k3s_cluster,
         local.groups.k3s_server,
         local.groups.oscar,
+        local.groups.oscar_zulu,
         local.groups.tailscale,
-        local.groups.zulu,
       ]
     }
 
@@ -282,8 +282,8 @@ locals {
         local.groups.k3s_agent,
         local.groups.k3s_cluster,
         local.groups.oscar,
+        local.groups.oscar_zulu,
         local.groups.tailscale,
-        local.groups.zulu,
       ]
     }
   }

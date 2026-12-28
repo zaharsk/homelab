@@ -1,0 +1,32 @@
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
+      ansible_python_interpreter: /usr/local/py-utils/venvs/ansible-core/bin/python
+    oscar-zulu-alpha:
+      ansible_host: 100.73.184.4
+    oscar-zulu-bravo:
+      ansible_host: 100.94.220.126
+  children:
+    k3s_cluster:
+      hosts:
+        oscar-zulu-alpha: {}
+        oscar-zulu-bravo: {}
+    k3s_server:
+      hosts:
+        oscar-zulu-alpha: {}
+    oscar:
+      hosts:
+        oscar-zulu-alpha: {}
+        oscar-zulu-bravo: {}
+    tailscale:
+      hosts:
+        oscar-zulu-alpha: {}
+        oscar-zulu-bravo: {}
+    k3s_agent:
+      hosts:
+        oscar-zulu-bravo: {}
+    oscar_zulu:
+      hosts:
+        oscar-zulu-alpha: {}
+        oscar-zulu-bravo: {}

@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 
 import ipaddress
@@ -36,18 +37,15 @@ def convert_group(inventory, group_name):
 
     group = {}
 
-    # Preserve group variables.
     if "vars" in source_group:
         group["vars"] = source_group["vars"].copy()
 
-    # Convert host list into a static inventory mapping.
     if "hosts" in source_group:
         group["hosts"] = {
             hostname: {}
             for hostname in source_group["hosts"]
         }
 
-    # Recursively preserve nested groups.
     if "children" in source_group:
         group["children"] = {
             child_name: convert_group(inventory, child_name)
@@ -57,10 +55,65 @@ def convert_group(inventory, group_name):
     return group
 
 
+def get_group_hosts(inventory, group_name):
+    if group_name not in inventory:
+        raise ValueError(
+            f"Cluster group not found in source inventory: {group_name}"
+        )
+
+    hosts = set()
+
+    def collect(name):
+        group = inventory[name]
+
+        hosts.update(group.get("hosts", []))
+
+        for child_name in group.get("children", []):
+            collect(child_name)
+
+    collect(group_name)
+
+    return hosts
+
+
+def filter_group(inventory, group_name, selected_hosts):
+    source_group = inventory[group_name]
+
+    group = {}
+
+    if "vars" in source_group:
+        group["vars"] = source_group["vars"].copy()
+
+    hosts = {
+        hostname: {}
+        for hostname in source_group.get("hosts", [])
+        if hostname in selected_hosts
+    }
+
+    if hosts:
+        group["hosts"] = hosts
+
+    children = {}
+
+    for child_name in source_group.get("children", []):
+        child = filter_group(
+            inventory,
+            child_name,
+            selected_hosts,
+        )
+
+        if child:
+            children[child_name] = child
+
+    if children:
+        group["children"] = children
+
+    return group if group else None
+
+
 def generate_inventory(inventory, tailscale_ips):
     hostvars = inventory["_meta"]["hostvars"]
 
-    # Validate addresses and hostnames.
     for hostname, address in tailscale_ips.items():
         ipaddress.IPv4Address(address)
 
@@ -69,34 +122,103 @@ def generate_inventory(inventory, tailscale_ips):
                 f"Unknown host in Tailscale inventory: {hostname}"
             )
 
-    # Preserve all host variables.
     hosts = {
         hostname: variables.copy()
         for hostname, variables in hostvars.items()
     }
 
-    # Replace only ansible_host.
     for hostname, address in tailscale_ips.items():
         hosts[hostname]["ansible_host"] = address
 
-    # Preserve all groups and their hierarchy.
     children = {
         group_name: convert_group(inventory, group_name)
         for group_name in inventory["all"].get("children", [])
     }
 
-    result = {
+    return {
         "all": {
             "hosts": hosts,
             "children": children,
+            **(
+                {"vars": inventory["all"]["vars"].copy()}
+                if "vars" in inventory["all"]
+                else {}
+            ),
         }
     }
 
-    # Preserve variables defined on the all group.
-    if "vars" in inventory["all"]:
-        result["all"]["vars"] = inventory["all"]["vars"].copy()
 
-    return result
+def generate_cluster_inventory(
+    inventory,
+    full_inventory,
+    cluster_name,
+):
+    group_name = cluster_name.replace("-", "_")
+
+    cluster_hosts = get_group_hosts(
+        inventory,
+        group_name,
+    )
+
+    if not cluster_hosts:
+        raise ValueError(
+            f"Cluster group contains no hosts: {group_name}"
+        )
+
+    # Include localhost for local tasks and secret retrieval.
+    selected_hosts = cluster_hosts | {"localhost"}
+
+    source_children = inventory["all"].get("children", [])
+
+    children = {}
+
+    for child_name in source_children:
+        group = filter_group(
+            inventory,
+            child_name,
+            selected_hosts,
+        )
+
+        if group:
+            children[child_name] = group
+
+    full_hosts = full_inventory["all"]["hosts"]
+
+    hosts = {
+        hostname: variables.copy()
+        for hostname, variables in full_hosts.items()
+        if hostname in selected_hosts
+    }
+
+    return {
+        "all": {
+            "hosts": hosts,
+            "children": children,
+            **(
+                {"vars": full_inventory["all"]["vars"].copy()}
+                if "vars" in full_inventory["all"]
+                else {}
+            ),
+        }
+    }
+
+
+def write_inventory(destination, inventory):
+    destination.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    with destination.open("w", encoding="utf-8") as file:
+        yaml.safe_dump(
+            inventory,
+            file,
+            allow_unicode=True,
+            sort_keys=False,
+            default_flow_style=False,
+        )
+
+    print(f"Inventory generated: {destination}")
 
 
 def main():
@@ -107,46 +229,71 @@ def main():
 
     if sys.stdin.isatty():
         raise ValueError(
-            "Expected Tailscale IP JSON through stdin. "
-            "Run this script through the Ansible playbook."
+            "Expected JSON input through stdin."
         )
 
     destination = Path(sys.argv[1]).resolve()
 
     try:
-        tailscale_ips = json.load(sys.stdin)
+        payload = json.load(sys.stdin)
     except json.JSONDecodeError as error:
         raise ValueError(
-            f"Invalid JSON received through stdin: {error}"
+            f"Invalid JSON input: {error}"
         ) from error
+
+    tailscale_ips = payload.get("tailscale_ips")
+    cluster_names = payload.get("cluster_names")
 
     if not isinstance(tailscale_ips, dict) or not tailscale_ips:
         raise ValueError(
-            "Tailscale IP input must be a non-empty JSON object."
+            "tailscale_ips must be a non-empty object."
+        )
+
+    if not isinstance(cluster_names, list) or not cluster_names:
+        raise ValueError(
+            "cluster_names must be a non-empty list."
+        )
+
+    if not all(
+        isinstance(name, str) and name.strip()
+        for name in cluster_names
+    ):
+        raise ValueError(
+            "Every cluster name must be a non-empty string."
+        )
+
+    if len(cluster_names) != len(set(cluster_names)):
+        raise ValueError(
+            "Duplicate cluster names are not allowed."
         )
 
     inventory = get_source_inventory()
 
-    tailscale_inventory = generate_inventory(
+    full_inventory = generate_inventory(
         inventory,
         tailscale_ips,
     )
 
-    destination.parent.mkdir(
-        parents=True,
-        exist_ok=True,
+    write_inventory(
+        destination,
+        full_inventory,
     )
 
-    with destination.open("w", encoding="utf-8") as file:
-        yaml.safe_dump(
-            tailscale_inventory,
-            file,
-            allow_unicode=True,
-            sort_keys=False,
-            default_flow_style=False,
+    for cluster_name in cluster_names:
+        cluster_inventory = generate_cluster_inventory(
+            inventory,
+            full_inventory,
+            cluster_name,
         )
 
-    print(f"Tailscale inventory generated: {destination}")
+        cluster_destination = destination.parent / (
+            f"cluster_{cluster_name.replace('-', '_')}.yml"
+        )
+
+        write_inventory(
+            cluster_destination,
+            cluster_inventory,
+        )
 
 
 if __name__ == "__main__":

@@ -36,8 +36,6 @@
     ansible_port: "{{ ssh_port }}"
     ansible_private_key: "{{ hostvars['localhost']['ubuntu_authorized_key'] }}"
     token: "{{ hostvars['localhost']['k3s_token'] }}"
-
-    # Protect the server configuration containing the token.
     k3s_server_config_mode: "0600"
 
   roles:

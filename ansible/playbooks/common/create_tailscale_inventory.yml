@@ -51,7 +51,7 @@
       ansible.builtin.set_fact:
         tailscale_inventory_ip: "{{ tailscale_ip.stdout | trim }}"
 
-- name: Generate Tailscale inventory
+- name: Generate Tailscale inventories
   hosts: localhost
   connection: local
   gather_facts: false
@@ -59,6 +59,11 @@
   vars:
     destination_inventory: "{{ playbook_dir }}/../../inventory/tailscale.yml"
     generator_script: "{{ playbook_dir }}/../../../scripts/generate_tailscale_inventory.py"
+
+    cluster_names:
+      - oscar-delta
+      - oscar-zulu
+      - hotel-zulu
 
   tasks:
     - name: Collect Tailscale IP addresses
@@ -71,13 +76,19 @@
           }}
       loop: "{{ groups['tailscale'] }}"
 
-    - name: Generate inventory with Tailscale addresses
+    - name: Generate inventories
       ansible.builtin.command:
         argv:
           - "{{ ansible_playbook_python }}"
           - "{{ generator_script }}"
           - "{{ destination_inventory }}"
-        stdin: "{{ tailscale_ips | to_json }}"
+        stdin: >-
+          {{
+            {
+              'tailscale_ips': tailscale_ips,
+              'cluster_names': cluster_names
+            } | to_json
+          }}
       changed_when: true
 
     - name: Remove temporary SSH private key
