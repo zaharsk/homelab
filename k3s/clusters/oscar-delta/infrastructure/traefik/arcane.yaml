@@ -1,0 +1,15 @@
+http:
+  routers:
+    arcane:
+      rule: "Host(`arcane.unco.games`)"
+      entryPoints:
+        - websecure
+      service: arcane
+      tls:
+        certResolver: cloudflare
+
+  services:
+    arcane:
+      loadBalancer:
+        servers:
+          - url: "http://100.106.151.26:3552"

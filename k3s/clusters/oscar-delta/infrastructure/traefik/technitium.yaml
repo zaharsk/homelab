@@ -1,0 +1,15 @@
+http:
+  routers:
+    technitium:
+      rule: "Host(`dns.unco.games`)"
+      entryPoints:
+        - websecure
+      service: technitium
+      tls:
+        certResolver: cloudflare
+
+  services:
+    technitium:
+      loadBalancer:
+        servers:
+          - url: "http://100.106.151.26:5380"
