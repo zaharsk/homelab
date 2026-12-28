@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/zaharsk/homelab.git
     targetRevision: main
-    path: gitops/clusters/oscar-delta
+    path: k3s/clusters/oscar-delta
     directory:
       recurse: true
   destination:
