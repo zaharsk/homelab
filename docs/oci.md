@@ -6,14 +6,14 @@
 
 ```bash
 oci session authenticate \
-    --region eu-frankfurt-1 \
     --profile-name DELTA
+    --region eu-frankfurt-1 \
 ```
 
 ```bash
 oci session authenticate \
-    --region eu-amsterdam-1 \
     --profile-name ZULU
+    --region eu-amsterdam-1 \
 ```
 
 ### [01-02] Refresh session
@@ -100,7 +100,6 @@ oci iam compartment list \
     --auth security_token \
     --query 'data[].{"name":"name", "id":"id", "lifecycle-state":"lifecycle-state"}' \
     --output table
-    # | jq -r '.data[] | [."name", ."id"] | @tsv'
 ```
 
 ```bash
@@ -167,21 +166,13 @@ oci vault secret create-base64 --auth security_token \
 ### [01-10] Get all OCI Vault secrets
 
 ```bash
-oci vault secret list --auth security_token --all \
+oci vault secret list \
     --profile ZULU \
-    --compartment-id %HOMELAB_COMPARTMENT_ID% \
-    | jq -r '.data[] | [."secret-name", ."id"] | @tsv'
-```
-
-```bash
-oci vault secret list --auth security_token --all \
-    --profile ZULU \
-    --compartment-id %HOMELAB_COMPARTMENT_ID% \
-    | jq '.data[] | {
-        id: .id,
-        "secret-name": ."secret-name",
-        "vault-id": ."vault-id"
-        }'
+    --auth security_token \
+    --compartment-id "$HOMELAB_COMPARTMENT_ID" \
+    --all \
+    --query 'data[].{"secret-name":"secret-name", "id":"id", "lifecycle-state":"lifecycle-state"}' \
+    --output table
 ```
 
 ### [01-11] Get one secret
@@ -189,34 +180,39 @@ oci vault secret list --auth security_token --all \
 #### [01-11-01] Get secret info
 
 ```bash
-oci vault secret get --auth security_token \
+oci vault secret get \
 	--profile ZULU \
-	--secret-id %SECRET_ID% \
+    --auth security_token \
+	--secret-id "$SECRET_ID" \
+    --query 'data.{"current-version-number":"current-version-number", "id":"id", "lifecycle-state":"lifecycle-state", "secret-name":"secret-name"}' \
 	| jq
 ```
 
 #### [01-11-02] Get secret content
 
 ```bash
-oci secrets secret-bundle get --auth security_token \
-        --profile ZULU \
-        --secret-id %SECRET_ID% \
-        | jq -r '."data" ."secret-bundle-content" ."content"' \
-        | base64 --decode && echo
+oci secrets secret-bundle get \
+    --profile ZULU \
+    --auth security_token \
+    --secret-id "$SECRET_ID" \
+    --query 'data."secret-bundle-content".content' \
+    --raw-output \
+    | base64 --decode && echo
 ```
 
 ### [01-12] Update secret from CLI
 
 ```bash
 SECRET_CONTENT="UPDATED_SECRET_CONTENT"
-oci vault secret update-base64 --auth security_token \
+oci vault secret update-base64 \
   --profile ZULU \
-  --secret-id %SECRET_ID% \
+  --auth security_token \
+  --secret-id "$SECRET_ID" \
   --secret-content-content "$(printf '%s' "$SECRET_CONTENT" | base64 -w 0)" \
   --secret-content-stage CURRENT \
   | jq '.data | {
-      "secret-name": ."secret-name",
-      "current-version-number": ."current-version-number"
+    "secret-name": ."secret-name",
+    "current-version-number": ."current-version-number"
     }'
 ```
 
@@ -224,10 +220,15 @@ oci vault secret update-base64 --auth security_token \
 
 ```bash
 oci vault secret update-base64 \
-  --auth security_token \
   --profile ZULU \
-  --secret-id %SECRET_ID% \
-  --secret-content-content "$(base64 -w 0 path/to/file)"
+  --auth security_token \
+  --secret-id "$SECRET_ID" \
+  --secret-content-content "$(base64 -w 0 path/to/file)" \
+  --secret-content-stage CURRENT \
+  | jq '.data | {
+    "secret-name": ."secret-name",
+    "current-version-number": ."current-version-number"
+    }'
 ```
 
 ### [01-14] Delete secret
