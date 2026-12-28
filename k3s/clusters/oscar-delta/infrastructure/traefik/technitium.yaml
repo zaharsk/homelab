@@ -1,7 +1,7 @@
 http:
   routers:
     technitium:
-      rule: "Host(`dns.unco.games`)"
+      rule: "Host(`technitium.unco.games`)"
       entryPoints:
         - websecure
       service: technitium
