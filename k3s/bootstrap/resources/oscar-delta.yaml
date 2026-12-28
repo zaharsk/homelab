@@ -9,8 +9,7 @@ spec:
     repoURL: https://github.com/zaharsk/homelab.git
     targetRevision: main
     path: k3s/clusters/oscar-delta
-    directory:
-      recurse: true
+    kustomize: {}
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
