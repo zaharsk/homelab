@@ -1,5 +1,5 @@
 ---
-- name: Retrieve secrets from OCI Vault
+- name: Retrieve SSH private key from OCI Vault
   hosts: localhost
   connection: local
   gather_facts: false
@@ -11,13 +11,31 @@
   roles:
     - oci_vault
 
+  tasks:
+    - name: Create temporary SSH private key file
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .pem
+      register: ssh_private_key_file
+
+    - name: Write SSH private key
+      ansible.builtin.copy:
+        content: "{{ ubuntu_authorized_key }}"
+        dest: "{{ ssh_private_key_file.path }}"
+        mode: "0600"
+      no_log: true
+
+    - name: Store temporary SSH key path
+      ansible.builtin.set_fact:
+        ubuntu_private_key_file: "{{ ssh_private_key_file.path }}"
+
 - name: Retrieve Tailscale IP addresses
   hosts: tailscale
   gather_facts: false
 
   vars:
     ansible_port: "{{ ssh_port }}"
-    ansible_private_key: "{{ hostvars['localhost']['ubuntu_authorized_key'] }}"
+    ansible_private_key_file: "{{ hostvars['localhost']['ubuntu_private_key_file'] }}"
 
   tasks:
     - name: Get Tailscale IPv4 address
@@ -61,3 +79,8 @@
           - "{{ destination_inventory }}"
         stdin: "{{ tailscale_ips | to_json }}"
       changed_when: true
+
+    - name: Remove temporary SSH private key
+      ansible.builtin.file:
+        path: "{{ ubuntu_private_key_file }}"
+        state: absent
