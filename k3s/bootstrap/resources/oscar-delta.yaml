@@ -8,8 +8,7 @@ spec:
   source:
     repoURL: https://github.com/zaharsk/homelab.git
     targetRevision: main
-    path: k3s/clusters/oscar-delta
-    kustomize: {}
+    path: k3s/clusters/oscar-delta/infrastructure/traefik
   destination:
     server: https://kubernetes.default.svc
-    namespace: argocd
+    namespace: kube-system
