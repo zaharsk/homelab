@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: oscar-delta
+  namespace: argocd
+spec:
+  project: homelab
+  source:
+    repoURL: https://github.com/zaharsk/homelab.git
+    targetRevision: main
+    path: gitops/clusters/oscar-delta
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd

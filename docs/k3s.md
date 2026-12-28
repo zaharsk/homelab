@@ -24,4 +24,29 @@ sudo k3s kubectl get node oscar-delta-alpha \
     | jq '.metadata.labels'
 ```
 
+### [05-03] Create secret
+
+```bash
+sudo k3s kubectl -n kube-system create secret generic "$SECRET_NAME" \
+  --from-literal=token='SECRET_CONTENT'
+```
+
+```bash
+sudo k3s kubectl -n kube-system create secret generic cloudflare-api \
+  --from-literal=token='CLOUDFLARE_API_TOKEN'
+```
+
+### [05-04] Check secret info
+
+```bash
+sudo k3s kubectl -n kube-system get secret "$SECRET_NAME"
+```
+
+### [05-05] Check secret without output
+
+```bash
+sudo k3s kubectl -n kube-system get secret "$SECRET_NAME" \
+  -o jsonpath='{.data.token}' | wc -c
+```
+
 [Main](../README.md)
