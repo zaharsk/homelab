@@ -261,6 +261,7 @@ locals {
       groups = [
         local.groups.k3s_cluster,
         local.groups.k3s_server,
+        local.groups.k3s_traefik,
         local.groups.oscar,
         local.groups.oscar_zulu,
         local.groups.tailscale,

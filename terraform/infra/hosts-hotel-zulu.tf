@@ -9,6 +9,7 @@ locals {
         local.groups.hotel_zulu,
         local.groups.k3s_cluster,
         local.groups.k3s_server,
+        local.groups.k3s_traefik,
         local.groups.tailscale,
       ]
     }

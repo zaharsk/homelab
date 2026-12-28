@@ -15,6 +15,9 @@ all:
     k3s_server:
       hosts:
         oscar-zulu-alpha: {}
+    k3s_traefik:
+      hosts:
+        oscar-zulu-alpha: {}
     oscar:
       hosts:
         oscar-zulu-alpha: {}

@@ -12,6 +12,10 @@ sudo k3s kubectl get nodes -o wide
 sudo k3s kubectl get pods -A -o wide
 ```
 
+```bash
+sudo k3s kubectl get nodes -o wide && sudo k3s kubectl get pods -A -o wide
+```
+
 ### [05-02] Get all node lables
 
 ```bash

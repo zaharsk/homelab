@@ -28,4 +28,4 @@ bash -c "$(curl -L https://raw.githubusercontent.com/oracle/oci-cli/master/scrip
 ####################      Ansible         ######################################
 ################################################################################
 
-pipx inject ansible-core netaddr
+pipx inject ansible-core netaddr kubernetes

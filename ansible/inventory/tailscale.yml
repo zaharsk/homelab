@@ -31,6 +31,8 @@ all:
     k3s_traefik:
       hosts:
         oscar-delta-alpha: {}
+        hotel-zulu-alpha: {}
+        oscar-zulu-alpha: {}
     oscar:
       hosts:
         oscar-delta-alpha: {}

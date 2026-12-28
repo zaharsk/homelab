@@ -15,6 +15,9 @@ all:
     k3s_server:
       hosts:
         hotel-zulu-alpha: {}
+    k3s_traefik:
+      hosts:
+        hotel-zulu-alpha: {}
     tailscale:
       hosts:
         hotel-zulu-alpha: {}
