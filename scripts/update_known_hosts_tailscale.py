@@ -42,17 +42,19 @@ def get_tailscale_hosts():
             f"Tailscale inventory not found: {TAILSCALE_INVENTORY}"
         )
 
-    with TAILSCALE_INVENTORY.open(
-        "r",
-        encoding="utf-8",
-    ) as file:
-        inventory = yaml.safe_load(file)
+    output = run_command([
+        "ansible-inventory",
+        "-i", str(TAILSCALE_INVENTORY),
+        "--list",
+    ])
+
+    inventory = yaml.safe_load(output)
 
     try:
         return inventory["_meta"]["hostvars"]
     except (TypeError, KeyError):
         raise ValueError(
-            f"Invalid inventory structure: {TAILSCALE_INVENTORY}"
+            f"Invalid Ansible inventory output: {TAILSCALE_INVENTORY}"
         ) from None
 
 

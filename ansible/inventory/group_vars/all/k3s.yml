@@ -10,6 +10,7 @@ server_config_yaml: |
   node-ip: "{{ ansible_host }}"
   advertise-address: "{{ ansible_host }}"
   flannel-iface: tailscale0
+  resolv-conf: /etc/rancher/k3s/resolv.conf
 
 extra_server_args: >-
   {{ '--disable=traefik' if inventory_hostname not in (groups['k3s_traefik'] | default([])) else '' }}
@@ -17,3 +18,6 @@ extra_server_args: >-
 agent_config_yaml: |
   node-ip: "{{ ansible_host }}"
   flannel-iface: tailscale0
+  resolv-conf: /etc/rancher/k3s/resolv.conf
+
+k3s_cluster_dns: 100.106.151.26

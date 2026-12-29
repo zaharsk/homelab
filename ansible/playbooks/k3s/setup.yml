@@ -26,6 +26,25 @@
     - role: k3s.orchestration.airgap
     - role: k3s.orchestration.raspberrypi
 
+- name: Configure K3s DNS upstream
+  hosts: k3s_cluster
+  gather_facts: false
+  become: true
+
+  vars:
+    ansible_port: "{{ ssh_port }}"
+    ansible_private_key: "{{ hostvars['localhost']['ubuntu_authorized_key'] }}"
+
+  tasks:
+    - name: Create K3s DNS resolver configuration
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/resolv.conf
+        content: |
+          nameserver {{ k3s_cluster_dns }}
+        owner: root
+        group: root
+        mode: "0644"
+
 - name: Setup K3S server
   hosts: k3s_server
   gather_facts: false
