@@ -17,3 +17,7 @@ spec:
       namespace: "*"
     - server: https://100.73.184.4:6443
       namespace: "*"
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
