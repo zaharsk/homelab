@@ -6,14 +6,14 @@
 
 ```bash
 oci session authenticate \
-    --profile-name DELTA
-    --region eu-frankfurt-1 \
+    --profile-name DELTA \
+    --region eu-frankfurt-1
 ```
 
 ```bash
 oci session authenticate \
-    --profile-name ZULU
-    --region eu-amsterdam-1 \
+    --profile-name ZULU \
+    --region eu-amsterdam-1
 ```
 
 ### [01-02] Refresh session
