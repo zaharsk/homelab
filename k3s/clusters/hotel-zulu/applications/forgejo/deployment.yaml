@@ -17,10 +17,12 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: hotel-zulu-alpha
+
       containers:
         - name: forgejo
-          image: codeberg.org/forgejo/forgejo:15.0.15
+          image: codeberg.org/forgejo/forgejo:latest
           imagePullPolicy: IfNotPresent
+
           ports:
             - name: http
               containerPort: 3000
@@ -28,11 +30,15 @@ spec:
             - name: ssh
               containerPort: 22
               protocol: TCP
+
           env:
+            # Database
             - name: FORGEJO__database__DB_TYPE
               value: sqlite3
             - name: FORGEJO__database__PATH
               value: /data/forgejo.db
+
+            # Server
             - name: FORGEJO__server__DOMAIN
               value: forgejo.unco.games
             - name: FORGEJO__server__ROOT_URL
@@ -47,9 +53,23 @@ spec:
               value: "22"
             - name: FORGEJO__server__SSH_LISTEN_PORT
               value: "22"
+
+            # Registration
+            - name: FORGEJO__service__DISABLE_REGISTRATION
+              value: "false"
+            - name: FORGEJO__service__ALLOW_ONLY_EXTERNAL_REGISTRATION
+              value: "true"
+            - name: FORGEJO__service__ALLOW_ONLY_INTERNAL_REGISTRATION
+              value: "false"
+
+            # OAuth2 / OpenID Connect
+            - name: FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION
+              value: "true"
+
           volumeMounts:
             - name: forgejo-data
               mountPath: /data
+
           resources:
             requests:
               cpu: 250m
@@ -57,6 +77,7 @@ spec:
             limits:
               cpu: "2"
               memory: 2Gi
+
       volumes:
         - name: forgejo-data
           persistentVolumeClaim:
