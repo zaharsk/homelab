@@ -1,0 +1,35 @@
+http:
+  routers:
+    forgejo:
+      rule: "Host(`forgejo.unco.games`)"
+      entryPoints:
+        - websecure
+      service: forgejo
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: unco.games
+            sans:
+              - "*.unco.games"
+
+  services:
+    forgejo:
+      loadBalancer:
+        servers:
+          - url: "http://100.118.134.15:32080"
+          - url: "http://100.104.110.10:32080"
+
+tcp:
+  routers:
+    forgejo-ssh:
+      entryPoints:
+        - ssh
+      rule: "HostSNI(`*`)"
+      service: forgejo-ssh
+
+  services:
+    forgejo-ssh:
+      loadBalancer:
+        servers:
+          - address: "100.118.134.15:32022"
+          - address: "100.104.110.10:32022"

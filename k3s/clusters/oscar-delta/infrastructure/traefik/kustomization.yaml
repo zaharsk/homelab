@@ -8,8 +8,9 @@ configMapGenerator:
   - name: traefik-dynamic-config
     files:
       - arcane.yaml
-      - vault.yaml
+      - forgejo.yaml
       - technitium.yaml
+      - vault.yaml
 
 generatorOptions:
   disableNameSuffixHash: true
