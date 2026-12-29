@@ -52,3 +52,11 @@ spec:
       - name: traefik-dynamic-config
         mountPath: /etc/traefik/dynamic
         type: configMap
+
+    ports:
+      ssh:
+        port: 2222
+        exposedPort: 22
+        protocol: TCP
+        expose:
+          default: true

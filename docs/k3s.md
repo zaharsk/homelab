@@ -49,4 +49,14 @@ sudo k3s kubectl -n kube-system get secret "$SECRET_NAME" \
   -o jsonpath='{.data.token}' | wc -c
 ```
 
+### [05-06] Get all nodes labels
+
+```bash
+sudo k3s kubectl get nodes -o json \
+  | jq '.items[] | {
+      node: .metadata.name,
+      labels: .metadata.labels
+    }'
+```
+
 [Main](../README.md)
